@@ -35,4 +35,21 @@ if 'id="core-review-layout"' not in text:
     text = re.sub(r'<img (?![^>]*class=)([^>]+?)(\s*/?)>',r'<img class="chart-surface" \1\2>',text)
     if '</body>' not in text:
         text = text.replace('</html>','</body></html>') if '</html>' in text else text+'\n</body></html>\n'
-    page.write_text(text,encoding='utf-8',newline='\n')
+
+
+text = text.replace('href="core-review.css"','href="core-review.css?v=2"')
+if 'id="core-figure-dialog"' not in text:
+    dialog = '''<dialog id="core-figure-dialog" aria-label="原图预览">
+<div class="core-figure-controls">
+<form method="dialog"><button type="submit" autofocus>关闭预览</button></form>
+<button type="button" data-prev>上一图</button>
+<button type="button" data-next>下一图</button>
+<span data-figure-count aria-live="polite"></span>
+<a data-original target="_blank" rel="noopener">打开原图 ↗</a>
+</div>
+<figure class="core-figure-frame"><img alt=""><figcaption></figcaption></figure>
+</dialog>
+<script defer src="core-review.js"></script>
+'''
+    text = text.replace('</body>',dialog+'</body>',1)
+page.write_text(text,encoding='utf-8',newline='\n')
