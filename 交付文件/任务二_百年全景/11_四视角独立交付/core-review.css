@@ -1,7 +1,7 @@
 html body.supplement-reading > main.core-review {
   width:min(100%,80rem) !important;
   margin-inline:auto !important;
-  padding:clamp(1.4rem,4vw,3.2rem) clamp(1rem,5vw,4rem) 4rem !important;
+  padding:calc(clamp(1.4rem,4vw,3.2rem) + var(--core-view-height,3.5rem)) clamp(1rem,5vw,4rem) 4rem !important;
 }
 .core-review-head p { margin:0 0 .6rem; }
 .core-review-head h1 { margin:0 0 .8rem; }
@@ -26,13 +26,18 @@ html body.supplement-reading > main.core-review {
 .core-review .denominators b { font-size:1.4rem; font-variant-numeric:tabular-nums; }
 @media(max-width:640px) { .core-view-nav { gap:.4rem .85rem; } }
 .core-view-nav {
-  position:sticky;
+  position:fixed;
   top:var(--core-nav-top,4.2rem);
-  z-index:4;
+  inset-inline:0;
+  z-index:900;
+  box-sizing:border-box;
+  width:min(100%,80rem);
+  margin:0 auto;
+  padding-inline:clamp(1rem,5vw,4rem);
   background:var(--sr-paper);
 }
 .core-view-nav a[aria-current="location"] { font-weight:700; text-decoration-thickness:2px; }
-.core-review > section { scroll-margin-top:10rem; }
+.core-review > section { scroll-margin-top:calc(var(--core-nav-top,4.2rem) + var(--core-view-height,3.5rem) + 1rem); }
 .core-review figure a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
 .core-review figure a img { cursor:zoom-in; }
 #core-figure-dialog {
@@ -56,4 +61,3 @@ html body.supplement-reading > main.core-review {
 #core-figure-dialog figcaption { margin:.45rem 0 0; color:var(--sr-muted); }
 @keyframes core-figure-in { from { opacity:.45; transform:translateY(5px); } }
 @media(prefers-reduced-motion:reduce) { #core-figure-dialog[open] { animation:none; } }
-@media(max-width:650px) { .core-view-nav { --core-nav-top:4.7rem; } }

@@ -4,6 +4,12 @@
   const links = [...nav.querySelectorAll('a[href^="#"]')];
   const sections = links.map(link => document.getElementById(link.hash.slice(1)));
   const dialog = document.getElementById('core-figure-dialog');
+  const siteNav = document.getElementById('xz-nav');
+  const syncNavSize = () => {
+    if (siteNav) main.style.setProperty('--core-nav-top',siteNav.getBoundingClientRect().bottom+'px');
+    main.style.setProperty('--core-view-height',nav.getBoundingClientRect().height+'px');
+    schedule();
+  };
   let pending = false;
   function currentChapter() {
     pending = false;
@@ -26,6 +32,10 @@
   addEventListener('resize',schedule,{passive:true});
   addEventListener('hashchange',schedule);
   addEventListener('load',schedule);
+  syncNavSize();
+  const navigationResize = new ResizeObserver(syncNavSize);
+  navigationResize.observe(nav);
+  if (siteNav) navigationResize.observe(siteNav);
   currentChapter();
   if (!dialog.showModal) return;
 

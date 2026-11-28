@@ -37,7 +37,7 @@ if 'id="core-review-layout"' not in text:
         text = text.replace('</html>','</body></html>') if '</html>' in text else text+'\n</body></html>\n'
 
 
-text = text.replace('href="core-review.css"','href="core-review.css?v=2"')
+text = re.sub(r'core-review.css(?:[?]v=\d+)?','core-review.css?v=3',text)
 if 'id="core-figure-dialog"' not in text:
     dialog = '''<dialog id="core-figure-dialog" aria-label="原图预览">
 <div class="core-figure-controls">
@@ -52,4 +52,5 @@ if 'id="core-figure-dialog"' not in text:
 <script defer src="core-review.js"></script>
 '''
     text = text.replace('</body>',dialog+'</body>',1)
+text = re.sub(r'core-review.js(?:[?]v=\d+)?','core-review.js?v=2',text)
 page.write_text(text,encoding='utf-8',newline='\n')
