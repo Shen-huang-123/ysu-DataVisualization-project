@@ -341,3 +341,6 @@ portal.write_text(text, encoding="utf-8")
 
 print(f"Generated cross-checks for {len(sections)} Task 3 topics")
 
+
+from task3_story_route import publish_review_route
+publish_review_route(BASE)

@@ -1074,3 +1074,6 @@ A–D八张核心图已重绘并同步四视角复核页。先生成任务二数
 
 
 任务三增加三组复算：巴西固定原五队的单位对照、西班牙足球与水球联合剔除、冠军固定队列五千次等量抽样。结果与 CSV 已接入旗舰研究和统一入口。运行 task3_followup_comparisons.py 后运行 publish_flagship_reading.py 和 integrate_research_frontend.py --task3-only。
+
+
+任务三统一入口新增十专题讲解路线，按统计单位、参赛与获奖、优势延续组织，深度核验页支持上一站、下一站和返回路线。已在桌面、手机走通十站；route 由 task3_story_route.py 维护。

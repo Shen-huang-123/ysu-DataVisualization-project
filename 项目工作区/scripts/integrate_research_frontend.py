@@ -4,6 +4,7 @@ import json
 import sys
 import pandas as pd
 from task3_flagship_figures import flagship_figures
+from task3_story_route import route_section
 
 ROOT=Path(__file__).resolve().parents[2]
 D=ROOT/'交付文件'
@@ -50,8 +51,8 @@ for i,(_,question,finding,method,boundary,primary,secondary) in enumerate(cases)
              f'<p><a href="{primary[1]}">{primary[0]}</a> · <a href="{secondary[1]}">{secondary[0]}</a> · '
              f'<a href="../三篇旗舰专题_研究闭环.html#{followups[i]}">看进一步对照</a></p></article>')
 body += ('<p><a href="../三篇旗舰专题_研究闭环.html">阅读三篇完整研究</a> · '
-         '<a href="../十专题深度核验.html">查看十专题深度核验</a></p>')
-t3 = section('三道问题，三种证据检验','从具体案例进入，沿着原始读数、比较设计和反例逐步核对。',body)
+         '<a href="../十专题深度核验.html">查看十专题深度核验</a> · <a href="#ten-topic-route">按顺序走完十专题</a></p>')
+t3 = section('三道问题，三种证据检验','从具体案例进入，沿着原始读数、比较设计和反例逐步核对。',body)+route_section()
 t2=section('主场优势，取决于你与谁比较','前后变化和相对比较并不总是给出同一个答案。','''<div class="rc-contrast"><div><h3>巴西2016：比自己</h3><p class="rc-finding">−0.57 个百分点</p><p>主办届获奖行份额较前届下降。</p></div><div><h3>巴西2016：比匹配组</h3><p class="rc-finding">+0.13 个百分点</p><p>相对于前届份额相近的比较组，差值为正。</p></div></div><details><summary>更多比较设计，能把结论推进多远？</summary><p>扩展合成对照含17个可用案例，其中14个高拟合案例平均差值+2.24个百分点，案例自助法95%区间约[1.30,3.28]。不同筛选总体的估计不能混用。主办权选择、赛前投入与资格扩张仍限制因果解释。</p></details><p class="rc-note">统计单位为获奖运动员行份额；不能转称官方奖牌净增量。自身下降与相对优势可以同时成立。</p><a href="../02_数据表/B_匹配DID逐案例.csv" download>下载逐案例比较 ↗</a> · <a href="../../任务三_专题深挖/三篇旗舰专题_研究闭环.html">查看反证条件 ↗</a>''')
 scores=pd.read_csv(D/'任务四_开放创作/05_满分升级/13_统一条件消融总表/统一条件消融评分.csv')
 short={'透明基线_赛前奖牌池':'透明基线','混合核心_赛前奖牌池':'加入项目模型','混合核心_加主场':'再加入主场','混合核心_资格受限':'资格压力情景'}
@@ -75,9 +76,9 @@ for name,markup in pages.items():
         assert marker in s
         s=s.replace(marker,marker+block,1)
     prefix=os.path.relpath(D/'共享组件',path.parent).replace('\\','/')
-    s=re.sub(r'research-closure\.css\?v=\d+', 'research-closure.css?v=3', s) if name.startswith('任务三') else s
+    s=re.sub(r'research-closure\.css\?v=\d+', 'research-closure.css?v=4', s) if name.startswith('任务三') else s
     if 'research-closure.css' not in s:
-        s=s.replace('</head>',f'<link rel="stylesheet" href="{prefix}/research-closure.css?v=3"></head>',1)
+        s=s.replace('</head>',f'<link rel="stylesheet" href="{prefix}/research-closure.css?v=4"></head>',1)
         s=s.replace('</body>',f'<script defer src="{prefix}/research-closure.js?v=1"></script></body>',1)
     path.write_text(s,encoding='utf-8')
 print(f'Integrated research into {len(pages)} task pages.')
