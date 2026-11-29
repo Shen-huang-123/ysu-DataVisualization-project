@@ -38,3 +38,14 @@
 .ten-topic-takeaway{max-width:82ch}
 .ten-topic-takeaway h3{margin:.2rem 0 .6rem}
 .ten-topic-takeaway p{margin:.55rem 0}
+
+.review-chart-guide{margin:1.2rem 0 0;padding:1rem 0;border-block:1px solid var(--sr-line,#89999c55);color:inherit;line-height:1.65}
+.review-chart-guide p{margin:.35rem 0}
+.review-chart-guide strong{margin-right:.35em}
+.review-comparison{margin:1rem 0;max-width:690px}
+.review-comparison figcaption{font-weight:700}
+.review-comparison ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.review-comparison li{display:grid;grid-template-columns:1fr auto;gap:.15rem .5rem}
+.review-bar-axis{display:flex;justify-content:space-between;margin-top:.5rem;font-size:.8em}
+.review-bar-track{grid-column:1/-1;background:#89999c55;height:.45rem}
+.review-bar-track i{display:block;height:100%;background:var(--review-accent,var(--sr-accent,currentColor))}

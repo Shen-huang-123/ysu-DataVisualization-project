@@ -56,7 +56,7 @@ def flagship_figures(delivery):
     host_rows.extend((label,'历史小项奖牌代理 · 与合成队比',value,None)
                      for label,value in zip(host['方案'],host.gap_pp))
     brazil = comparison_figure('巴西 2016 · 获奖份额差值（百分点）',host_rows,-1.4,.4,
-                              '统计单位与对照设计同时改变。各行的正负号只对应本行的比较条件，结果用于描述样本内关联。')
+                              '比较里约 2016 与伦敦 2012，合成对照各行显示 2016 主办届差值。统计单位与对照设计同时改变，各行只解释本行条件。排除 1906。')
 
     cohort = pd.read_csv(task/'S3_冠军的保质期/11_历史来源敏感性/固定队列三方案复算.csv').set_index('方案')
     samples = [('原代理固定队列','原代理'),('二次来源替换_同113项','二次来源替换'),
@@ -67,7 +67,7 @@ def flagship_figures(delivery):
         dynasty_rows.append((label,f'{int(row["小项数"])} 个小项 · {int(row["转移数"]):,} 次控制权转移',
                              row['后减前百分点'],(row['区间下限'],row['区间上限'])))
     dynasty = comparison_figure('代表团卫冕率 · 后期减前期（百分点）',dynasty_rows,-18,3,
-                               '圆点为点估计，横线为按小项成组计算的 95% 区间。排除后的 50 项区间跨零；各项按历史同名小项代理跟踪。')
+                               '比较 1964—1976 与 1996—2016，排除 1906。圆点为点估计，横线为按小项成组计算的 95% 区间。排除后的 50 项区间跨零；各项按历史同名小项代理跟踪。')
     return spain,brazil,dynasty
 
 

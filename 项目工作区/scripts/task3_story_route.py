@@ -1,4 +1,5 @@
 from html import escape
+import json
 from pathlib import Path
 import re
 
@@ -64,6 +65,69 @@ def route_section():
             f'<div class="ten-topic-groups">{"".join(body)}</div></section>')
 
 
+READING = {
+    'S1':('1964—2024 的 9 个选定主办案例','获奖运动员行份额，以同届全场获奖行为分母','先比前届，再比匹配队同期变化。两者都用百分点，分别回答自身变化和相对变化。','S1_东道主效应/host_summary.csv'),
+    'S2':('巴黎 2024，两榜均按金、银、铜排序','官方小项奖牌与获奖运动员记录分开计量','先看同队连线，再核对团队人数和全榜重排。2008、2012、2016 年的相关性来自历史代理。','S2_口径的魔力/02_数据表/S2_2024双口径完整排名.csv'),
+    'S3':('1976、1980、1984、1988 年','赛题中实际出现的代表团代码','交替看参赛总数和前届出现、本届缺席的名单。缺席原因需逐队核证。','S3_地缘政治的投影/分析数据.json'),
+    'S4':('夏奥历史中的 7 个选定代表团案例','获奖运动员行与每千条参赛记录的获奖行','先核对每千参赛行的分母，再看获奖记录是否集中在同一项运动。七队是选定案例。','S4_小代表团的大突破/分析数据.json'),
+    'S5':('1896 与 2024 年夏奥','每百条参赛记录中有多少获奖行','把总量和占比分开读。早期项目构成与数据覆盖差异会影响首届比率。','S5_奖牌的通货膨胀/分析数据.json'),
+    'S6':('1896—2024 年夏奥赛题记录','原始姓名字符串和选手编号分组','先看跨越 60 年的姓名组，再核对一号多名。图中的警报只用于定位待核候选。','S6_王者与传奇/分析数据.json'),
+    'S7':('全样本比较截至 2016 年；固定队列对照 1964—1976 与 1996—2016','相邻实际举办届次的同名小项金牌归属','先看小项是否持续举办，再核对代表团是否连续获金。历史小项采用代理，2020 起原始小项标签泛化。','S3_冠军的保质期/11_历史来源敏感性/固定队列三方案复算.csv'),
+    'S8':('1900 与 2024 年夏奥','女性获奖行除以全部获奖行，女性参赛行除以全部参赛行','判断 2024 年的百分点差前，先认清两条线各自的分母。','S8_她们登上领奖台/分析数据.json'),
+    'S9':('1896—2024 年夏奥','归一运动大类及其在赛题中有记录的届次','最后一次有记录是观察期内的状态。高尔夫需按逐届记录核对中断和重返。','S9_消失的赛场/分析数据.json'),
+    'S10':('全史与 2016、2024 年切片','前三运动的获奖行占所选范围全部获奖行的份额','换届次时分母随之变化；团队项目的每位获奖成员分别计行。','S10_奖牌藏在哪些项目/分析数据.json'),
+}
+
+COMPARISONS = {
+    'S5':('1896 与 2024 年获奖行占参赛行（%）',[(1,'1896'),(2,'2024')]),
+    'S8':('1900 与 2024 年女性获奖行占比（%）',[(0,'1900'),(1,'2024')]),
+    'S10':('2016 与 2024 年前三运动的获奖行份额（%）',[(1,'2016'),(2,'2024')]),
+}
+
+
+def reading_block(code, metrics):
+    period,unit,guide,source = READING[code]
+    figure = ''
+    if code in COMPARISONS:
+        title,rows=COMPARISONS[code]
+        bars=[]
+        for index,label in rows:
+            printed=metrics[index]['value']
+            fraction=float(printed.removesuffix('%'))
+            assert 0<=fraction<=100
+            bars.append(f'<li><span>{label}</span><strong>{printed}</strong>'
+                        f'<span class="review-bar-track" aria-hidden="true"><i style="width:{fraction}%"></i></span></li>')
+        figure=(f'<figure class="review-comparison"><figcaption>{title}</figcaption>'
+                '<div class="review-bar-axis" aria-hidden="true"><span>0%</span><span>100%</span></div>'
+                f'<ul>{"".join(bars)}</ul></figure>')
+    return (f'<div class="review-chart-guide"><p><strong>范围</strong> {period}。排除 1906。'
+            f'<br><strong>单位</strong> {unit}。</p>{figure}<p><strong>读图</strong> {guide}</p>'
+            f'<a href="{source}">下载专题复核数据</a></div>')
+
+
+def publish_chart_guides(task):
+    source=task/'十专题深度核验.json'
+    topics=json.loads(source.read_text(encoding='utf-8'))
+    for extension in ('html','md'):
+        path=task/f'十专题深度核验.{extension}'
+        text=path.read_text(encoding='utf-8')
+        text=re.sub(r'<!-- CHART_GUIDE_START -->.*?<!-- CHART_GUIDE_END -->\n?', '',text,flags=re.S)
+        for topic in topics:
+            code=topic['code']
+            period,unit,guide,data=READING[code]
+            if extension=='html':
+                section=re.search(r'<section\b[^>]*\bid=[\x22\x27]'+code+r'[\x22\x27][^>]*>',text)
+                assert section,code
+                at=text.index('</div>',section.end())+len('</div>')
+                body=reading_block(code,topic['metrics'])
+            else:
+                at=text.index('\n',text.index(f'## {code}｜'))+1
+                body=(f'\n**范围。** {period}。排除 1906。\n\n**单位。** {unit}。'
+                      f'\n\n**读图。** {guide} [下载专题复核数据]({data})\n')
+            text=text[:at]+f'<!-- CHART_GUIDE_START -->{body}<!-- CHART_GUIDE_END -->\n'+text[at:]
+        path.write_text(text,encoding='utf-8')
+
+
 def publish_review_route(task=TASK):
     path=task/REVIEW
     text=path.read_text(encoding='utf-8')
@@ -91,10 +155,11 @@ def publish_review_route(task=TASK):
         assert match,code
         close=text.index('</section>',match.end())
         text=text[:close]+nav+text[close:]
-    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=5',text)
+    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=6',text)
     if not count:
-        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=5"></head>',1)
+        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=6"></head>',1)
     path.write_text(text,encoding='utf-8')
+    publish_chart_guides(task)
 
 
 if __name__ == '__main__':
