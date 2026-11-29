@@ -131,7 +131,7 @@ if dashboard.exists():
     text = text.replace('<main', promo + '<main', 1)
     dashboard.write_text(text, encoding='utf-8')
 
-task2_report = ROOT / '交付文件/任务二_百年全景/01_报告与说明/01_百年奥运全景分析_高分版.md'
+task2_report = ROOT / '交付文件/任务二_百年全景/01_报告与说明/01_百年奥运全景分析.md'
 if task2_report.exists():
     text = task2_report.read_text(encoding='utf-8')
     start, end = '<!-- CONCENTRATION_REPORT_START -->', '<!-- CONCENTRATION_REPORT_END -->'

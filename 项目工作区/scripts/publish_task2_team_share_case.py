@@ -58,7 +58,7 @@ block = f"""<!-- team-share-case:start -->
 <!-- team-share-case:end -->"""
 for relative, marker in [
     ("05_交互总览/index.html", '<div class="t2-table-wrap">'),
-    ("01_报告与说明/01_百年奥运全景分析_高分版.html", "</h2>"),
+    ("01_报告与说明/01_百年奥运全景分析.html", "</h2>"),
 ]:
     file = ROOT / relative
     content = file.read_text(encoding="utf-8")

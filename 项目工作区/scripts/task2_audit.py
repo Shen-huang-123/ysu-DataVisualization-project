@@ -1,5 +1,6 @@
 from pathlib import Path
 import json, re
+from urllib.parse import unquote
 import numpy as np
 import pandas as pd
 from PIL import Image
@@ -32,17 +33,17 @@ for path in sorted((TASK/'04_核心图表').glob('*.png')):
         add(f'图像完整:{path.name}',w>=1000 and h>=600,f'{w}×{h}')
     except Exception as e: add(f'图像完整:{path.name}',False,e)
 
-for md in [TASK/'00_先看这里.md',TASK/'01_报告与说明'/'01_百年奥运全景分析_高分版.md']:
+for md in [TASK/'00_先看这里.md',TASK/'01_报告与说明'/'01_百年奥运全景分析.md']:
     text=md.read_text(encoding='utf-8')
     links=re.findall(r'!?(?:\[[^\]]*\])\(([^)]+)\)',text)
     local=[x for x in links if not re.match(r'^[a-z]+:',x,re.I)]
-    missing=[x for x in local if not (md.parent/x).resolve().exists()]
+    missing=[x for x in local if not (md.parent/unquote(x.partition("#")[0])).resolve().exists()]
     add(f'Markdown链接:{md.name}',not missing,'缺失: '+', '.join(missing) if missing else f'{len(local)}个本地链接全部存在')
 
-required=[TASK/'01_报告与说明'/'任务二_百年奥运全景_正式报告.pdf',TASK/'01_报告与说明'/'任务二_百年奥运全景_A2海报.pdf',TASK/'05_交互总览'/'index.html',TASK/'一键运行任务二.cmd',TASK/'run_task2.ps1']
+required=[TASK/'01_报告与说明'/'01_百年奥运全景分析.html',TASK/'01_报告与说明'/'任务二_百年奥运全景_图集附页.pdf',TASK/'01_报告与说明'/'任务二_百年奥运全景_正式报告.pdf',TASK/'01_报告与说明'/'任务二_百年奥运全景_A2海报.pdf',TASK/'05_交互总览'/'index.html',TASK/'一键运行任务二.cmd',TASK/'run_task2.ps1']
 for path in required: add(f'关键文件:{path.name}',path.exists() and path.stat().st_size>100,f'{path.stat().st_size if path.exists() else 0} bytes')
 
-report=(TASK/'01_报告与说明'/'01_百年奥运全景分析_高分版.md').read_text(encoding='utf-8')
+report=(TASK/'01_报告与说明'/'01_百年奥运全景分析.md').read_text(encoding='utf-8')
 for token in ['+3.37 个百分点','+2.24 个百分点','[1.30, 3.28]','+2.52 个百分点','2.78至3.60']:
     add(f'报告数字一致:{token}',token in report)
 

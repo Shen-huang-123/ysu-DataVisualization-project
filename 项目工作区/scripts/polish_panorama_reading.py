@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGE = ROOT / '交付文件/任务二_百年全景/01_报告与说明/01_百年奥运全景分析_高分版.html'
+PAGE = ROOT / '交付文件/任务二_百年全景/01_报告与说明/01_百年奥运全景分析.html'
 STYLE = """
 .panorama-reading .head { background:transparent!important; padding-block:clamp(20px,4vw,48px)!important }
 .panorama-reading .head small { color:var(--sr-accent,#88662e) }

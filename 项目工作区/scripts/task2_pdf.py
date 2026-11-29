@@ -389,7 +389,7 @@ def sync_report_reading():
         if not href.startswith('../'):
             targets[target] = '#'+href
     for suffix in ('html','md'):
-        path, = REPORT.parent.glob(f'01_*高分版.{suffix}')
+        path = REPORT.parent/f'01_百年奥运全景分析.{suffix}'
         source = path.read_text(encoding='utf-8')
         for heading,entries,anchor in (
             ('讲解路线', REPORT_ROUTE, '<h2 id="method">' if suffix=='html' else '## 0. 研究设计'),
@@ -406,9 +406,26 @@ def sync_report_reading():
                 block = f'<h3>{heading}</h3>\n<ol>{items}</ol>'
             else:
                 block = '### '+heading+'\n\n'+'\n'.join(
-                    f'- [{code} · {title}]({targets[target] if targets[target].startswith("../") else "./01_百年奥运全景分析_高分版.html"+targets[target]})。{description}'
+                    f'- [{code} · {title}]({targets[target] if targets[target].startswith("../") else "./01_百年奥运全景分析.html"+targets[target]})。{description}'
                     for code,title,description,target in entries)
             source = source.replace(anchor,f'{start}\n{block}\n{end}\n\n{anchor}',1)
+        start,end = '<!-- latest-task2-editions:start -->','<!-- latest-task2-editions:end -->'
+        if start in source:
+            left,right = source.index(start),source.index(end)+len(end)+2
+            source = source[:left]+source[right:]
+        resources = (
+            ('正式报告 PDF',REPORT.name),
+            ('图集附页 PDF（全部 25 个含图页）',ATLAS.name),
+            ('A2 主海报',POSTER.name),
+            ('四视角图表复核','../11_四视角独立交付/四视角核心图复核.html'),
+        )
+        if suffix=='html':
+            anchor = '<!-- report-navigation-讲解路线:start -->'
+            block = '<ul>'+''.join(f'<li><a href="{href}">{label}</a></li>' for label,href in resources)+'</ul>'
+        else:
+            anchor = '<!-- report-navigation-讲解路线:start -->'
+            block = '\n'.join(f'- [{label}]({href})' for label,href in resources)
+        source = source.replace(anchor,f'{start}\n{block}\n{end}\n\n{anchor}',1)
         start,end = '<!-- concentration-periods:start -->','<!-- concentration-periods:end -->'
         if start in source:
             left,right = source.index(start),source.index(end)+len(end)+2

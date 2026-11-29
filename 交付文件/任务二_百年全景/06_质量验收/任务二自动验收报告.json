@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "checks": 69,
+  "checks": 83,
   "failed": 0,
   "items": [
     {
@@ -231,22 +231,47 @@
     {
       "check": "图像完整:00_封面总览英雄图.png",
       "passed": true,
-      "detail": "3171×1744"
+      "detail": "3255×1743"
+    },
+    {
+      "check": "图像完整:A_两届获奖覆盖与集中度.png",
+      "passed": true,
+      "detail": "2200×1078"
     },
     {
       "check": "图像完整:A_历史累计奖牌记录榜.png",
       "passed": true,
-      "detail": "2088×1430"
+      "detail": "2200×1452"
+    },
+    {
+      "check": "图像完整:A_参赛规模标准化奖牌记录.png",
+      "passed": true,
+      "detail": "2200×1166"
+    },
+    {
+      "check": "图像完整:A_覆盖与有效队数百年轨迹.png",
+      "passed": true,
+      "detail": "2200×1166"
     },
     {
       "check": "图像完整:A_规模扩张与奖牌集中度.png",
       "passed": true,
-      "detail": "2646×1800"
+      "detail": "2200×1474"
     },
     {
       "check": "图像完整:B_20届合成对照与稳健性.png",
       "passed": true,
       "detail": "3120×1325"
+    },
+    {
+      "check": "图像完整:B_东亚三队份额轨迹.png",
+      "passed": true,
+      "detail": "2200×1166"
+    },
+    {
+      "check": "图像完整:B_主场份额匹配前后.png",
+      "passed": true,
+      "detail": "2200×1166"
     },
     {
       "check": "图像完整:B_主场效应与项目贡献.png",
@@ -256,62 +281,107 @@
     {
       "check": "图像完整:B_主场效应准实验检验.png",
       "passed": true,
-      "detail": "3071×1260"
+      "detail": "3071×1250"
     },
     {
       "check": "图像完整:B_十二代表团兴衰曲线.png",
       "passed": true,
-      "detail": "2847×1948"
+      "detail": "2200×1760"
     },
     {
       "check": "图像完整:B_强国时代热力图.png",
       "passed": true,
-      "detail": "2605×1301"
+      "detail": "2200×1298"
+    },
+    {
+      "check": "图像完整:B_美国逐届变化象限.png",
+      "passed": true,
+      "detail": "2200×1232"
     },
     {
       "check": "图像完整:C_2024代表团女性结构差.png",
       "passed": true,
-      "detail": "2115×1430"
+      "detail": "2200×1463"
+    },
+    {
+      "check": "图像完整:C_代表团差值与获奖分母.png",
+      "passed": true,
+      "detail": "2200×1166"
+    },
+    {
+      "check": "图像完整:C_女子专属小项数量轨迹.png",
+      "passed": true,
+      "detail": "2200×1166"
     },
     {
       "check": "图像完整:C_女性三层平权曲线.png",
       "passed": true,
-      "detail": "2460×1433"
+      "detail": "2200×1364"
+    },
+    {
+      "check": "图像完整:C_巴黎女性运动贡献对照.png",
+      "passed": true,
+      "detail": "2200×1232"
+    },
+    {
+      "check": "图像完整:D_1900至1904运动更替瀑布.png",
+      "passed": true,
+      "detail": "2200×1144"
     },
     {
       "check": "图像完整:D_小项增长与项目更替.png",
       "passed": true,
-      "detail": "2879×1948"
+      "detail": "2200×1650"
+    },
+    {
+      "check": "图像完整:D_早期历史运动出现时间.png",
+      "passed": true,
+      "detail": "2200×1166"
+    },
+    {
+      "check": "图像完整:D_现代运动出现时间.png",
+      "passed": true,
+      "detail": "2200×1166"
     },
     {
       "check": "图像完整:D_项目新增退出重返流向.png",
       "passed": true,
-      "detail": "2882×1641"
+      "detail": "2200×1496"
     },
     {
       "check": "Markdown链接:00_先看这里.md",
       "passed": true,
-      "detail": "0个本地链接全部存在"
+      "detail": "6个本地链接全部存在"
     },
     {
-      "check": "Markdown链接:01_百年奥运全景分析_高分版.md",
+      "check": "Markdown链接:01_百年奥运全景分析.md",
       "passed": true,
-      "detail": "11个本地链接全部存在"
+      "detail": "30个本地链接全部存在"
+    },
+    {
+      "check": "关键文件:01_百年奥运全景分析.html",
+      "passed": true,
+      "detail": "33643 bytes"
+    },
+    {
+      "check": "关键文件:任务二_百年奥运全景_图集附页.pdf",
+      "passed": true,
+      "detail": "3707811 bytes"
     },
     {
       "check": "关键文件:任务二_百年奥运全景_正式报告.pdf",
       "passed": true,
-      "detail": "2366707 bytes"
+      "detail": "3653013 bytes"
     },
     {
       "check": "关键文件:任务二_百年奥运全景_A2海报.pdf",
       "passed": true,
-      "detail": "1030453 bytes"
+      "detail": "71490 bytes"
     },
     {
       "check": "关键文件:index.html",
       "passed": true,
-      "detail": "3076065 bytes"
+      "detail": "3197153 bytes"
     },
     {
       "check": "关键文件:一键运行任务二.cmd",
@@ -321,7 +391,7 @@
     {
       "check": "关键文件:run_task2.ps1",
       "passed": true,
-      "detail": "3838 bytes"
+      "detail": "4704 bytes"
     },
     {
       "check": "报告数字一致:+3.37 个百分点",
