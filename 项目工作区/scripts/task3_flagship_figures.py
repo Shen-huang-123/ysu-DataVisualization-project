@@ -34,8 +34,11 @@ def flagship_figures(delivery):
     task = delivery/'任务三_专题深挖'
     spain_dir = task/'S2_口径的魔力/02_数据表'
     medals = pd.read_csv(spain_dir/'S2_西班牙金牌构成.csv')
-    shifts = pd.read_csv(spain_dir/'S2_2024代表团剔除敏感性.csv').query("NOC == 'ESP'").set_index('removed_family')
-    gap = abs(int(shifts.loc['Football','rank_shift_rows_minus_official']))
+    ranks = pd.read_csv(spain_dir/'S2_西班牙足球水球联合剔除.csv')
+    rank_rows = ''.join(
+        f'<li>{escape(case)}：小项榜第 {event}，获奖行榜第 {athlete}，相差 {abs(gap)} 位</li>'
+        for case,event,athlete,gap,*_ in ranks.itertuples(index=False,name=None)
+    )
     events = int(medals['小项金牌'].sum())
     records = int(medals['金牌记录'].sum())
     max_gold = max(events,records)
@@ -45,18 +48,20 @@ def flagship_figures(delivery):
         f'style="--start:0%;--end:{value/max_gold*100:.2f}%"></span></div></li>'
         for label,value,unit in (('小项金牌',events,'枚'),('运动员金牌记录',records,'条')))
     spain = (f'<figure class="rc-evidence"><figcaption>西班牙 · 金牌计数与榜单名次</figcaption>'
-             f'<ul>{rows}</ul><p><strong>第 15 → 第 5</strong> · 两榜均按金、银、铜排序。<br>'
-             f'剔除足球并对所有代表团重排后，名次差为 <strong>{gap} 位</strong>。</p>'
+             f'<ul>{rows}</ul><p>两榜均按金、银、铜排序。每种情景都对全部代表团重新排名。</p>'
+             f'<ul>{rank_rows}</ul>'
              '<p class="rc-note">巴黎 2024。小项按奖牌结果计，运动员记录按获奖成员计；记录增量与重排名次分别计算。</p></figure>')
 
     matched = pd.read_csv(delivery/'任务二_百年全景/02_数据表/B_匹配DID逐案例.csv').query("Year == 2016 and NOC == 'BRA'").iloc[0]
     host = pd.read_csv(task/'S1_东道主效应/01_来源与口径敏感性/三方案逐主办案例.csv').query("host_year == 2016 and host_NOC == 'BRA'")
     host_rows = [('主办届较前届','获奖运动员行 · 与自身前届比',matched.change_pp,None),
                  ('五队匹配差分','获奖运动员行 · 扣除五队同期变化',matched.did_pp,None)]
+    fixed = pd.read_csv(task/'S1_东道主效应/01_来源与口径敏感性/巴西固定比较队三组核验.csv')
+    host_rows.append(('固定同五队的匹配差分','历史小项奖牌原代理 · 扣除同五队同期变化',fixed.iloc[1]['差值百分点'],None))
     host_rows.extend((label,'历史小项奖牌代理 · 与合成队比',value,None)
                      for label,value in zip(host['方案'],host.gap_pp))
     brazil = comparison_figure('巴西 2016 · 获奖份额差值（百分点）',host_rows,-1.4,.4,
-                              '比较里约 2016 与伦敦 2012，合成对照各行显示 2016 主办届差值。统计单位与对照设计同时改变，各行只解释本行条件。排除 1906。')
+                              '比较里约 2016 与伦敦 2012，合成对照各行显示 2016 主办届差值。两行五队匹配只换计量单位。再把历史小项原代理的五队差分换成合成对照，比较组、权重及估计量随之变化。排除 1906。')
 
     cohort = pd.read_csv(task/'S3_冠军的保质期/11_历史来源敏感性/固定队列三方案复算.csv').set_index('方案')
     samples = [('原代理固定队列','原代理'),('二次来源替换_同113项','二次来源替换'),

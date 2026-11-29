@@ -1,6 +1,6 @@
 """Render the host sensitivity evidence and integrate it without changing existing controls."""
 from pathlib import Path
-import os,re,json,hashlib
+import os,re,json,hashlib,sys
 import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
@@ -15,7 +15,14 @@ ROOT=Path(__file__).resolve().parents[2];T3=ROOT/'交付文件/任务三_专题�
 s=pd.read_csv(OUT/'三方案共同案例摘要.csv');r=pd.read_csv(OUT/'三方案逐主办案例.csv')
 headline='平均主场关联保持为正，巴西反例随口径与方法改变'
 intro='15个共同历史主办案例中，小项原代理平均差值为+3.02个百分点，二次来源替换后为+3.01；排除未决同名系列后为+2.87。对应成组95%区间均在零以上。这是样本内关联，不能证明主办的因果收益。'
-counter='巴西2016：原“五队匹配、运动员行”比较为+0.13个百分点；小项合成对照原代理为−0.11，替换后为−0.17，排除后为−1.22。统计单位与比较方法同时变化，不能拆分归因；“巴西仍有相对优势”仅适用于原来的特定比较。英国2012在排除情景也由正转负，不能以平均值替每个案例背书。'
+fixed=pd.read_csv(OUT/'巴西固定比较队三组核验.csv')
+match_rows, match_events, synthetic_events = (
+    f'{value:+.2f}'.replace('-', '−') for value in fixed['差值百分点']
+)
+counter=(f'巴西2016：固定同五支比较队，获奖运动员行的匹配差分为{match_rows}个百分点，'
+         f'换历史小项原代理后为{match_events}。沿用小项原代理，改用主办届减合成对照后为{synthetic_events}；'
+         '二次来源替换后为−0.17，排除未决系列后为−1.22。合成对照同时改变比较组、权重和估计量。'
+         '英国2012在排除情景也由正转负，平均值不能概括每个案例。')
 method='原运动员行合成对照17个案例已逐例复现，最大误差小于0.00001个百分点。另建1948—2016的小项代理，三方案共同15案；原模型17案与新模型15案不可直接作增减比较。555项记录不包含个人名单，因此没有据此重分配运动员奖牌。'
 boundary='B仅替换555项的奖牌代表团；C在所有历史年份剔除相关209条同名小项系列，运动构成明显改变，不能称为纠偏后的真值。各案例固定原小项情景的对照池，分别重拟合权重；参赛行特征保持不变。小项代理同NOC同色多枚可能合并，二次来源及剩余子集均非现行IOC逐项认证。图中区间按主办案例重抽样；另按13个主办代表团整簇重抽样，三方案区间也均为正（详见CSV）。两者均不消除选择、抵制、身份与规则混杂。'
 
@@ -41,16 +48,17 @@ def block(parent):
     rel=Path(os.path.relpath(OUT,parent)).as_posix()
     return '<!-- HOST_SOURCE_START -->'+style+f'<section id="host-source-sensitivity"><h2>{headline}</h2><p>{intro}</p><img loading="lazy" src="{rel}/主场来源敏感性.png" alt="同15个主办案例三情景的平均差值与区间均为正"><h3>反例：巴西的“相对优势”取决于怎么比较</h3><p>{counter}</p>'+table()+f'<details><summary>为什么这不是原模型的“官方修正版”？</summary><p>{method}</p><p>{boundary}</p></details><p><a href="{rel}/三方案逐主办案例.csv" download>下载逐案例结果</a> · <a href="{rel}/主场来源与口径敏感性说明.md">方法与输入记录</a> · <a href="{rel}/主场来源与口径敏感性补充报告.pdf">PDF补充报告</a></p></section><!-- HOST_SOURCE_END -->'
 
-paths=[BASE/'index.html',BASE/'S1东道主分析.html',ROOT/'交付文件/任务二_百年全景/05_交互总览/index.html',T3/'统一中文入口/index.html']
-for p in paths:
-    text=p.read_text(encoding='utf-8');text=re.sub(r'<!-- HOST_SOURCE_START -->.*?<!-- HOST_SOURCE_END -->','',text,flags=re.S)
-    assert '</body>' in text.lower()
-    text=re.sub('</body>',lambda _:block(p.parent)+'\n</body>',text,count=1,flags=re.I);p.write_text(text,encoding='utf-8')
-(OUT/'index.html').write_text('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主场来源与口径敏感性</title></head><body style="margin:0;background:#f7f3eb;color:#172a30;font-family:Microsoft YaHei,sans-serif">'+block(OUT)+'</body></html>',encoding='utf-8')
+if '--pdf-only' not in sys.argv:
+    paths=[BASE/'index.html',BASE/'S1东道主分析.html',ROOT/'交付文件/任务二_百年全景/05_交互总览/index.html',T3/'统一中文入口/index.html']
+    for p in paths:
+        text=p.read_text(encoding='utf-8');text=re.sub(r'<!-- HOST_SOURCE_START -->.*?<!-- HOST_SOURCE_END -->','',text,flags=re.S)
+        assert '</body>' in text.lower()
+        text=re.sub('</body>',lambda _:block(p.parent)+'\n</body>',text,count=1,flags=re.I);p.write_text(text,encoding='utf-8')
+    (OUT/'index.html').write_text('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主场来源与口径敏感性</title></head><body style="margin:0;background:#f7f3eb;color:#172a30;font-family:Microsoft YaHei,sans-serif">'+block(OUT)+'</body></html>',encoding='utf-8')
 
-md='\n\n<!-- HOST_SOURCE_START -->\n## 2026-11-17：主场来源与口径敏感性\n\n'+intro+'\n\n'+counter+'\n\n'+method+'\n\n'+boundary+'\n\n数据与方法：S1_东道主效应/01_来源与口径敏感性；复现脚本 `host_source_sensitivity.py`，页面集成与补充PDF脚本 `integrate_host_sensitivity.py`。2028尚未在本轮重训。\n<!-- HOST_SOURCE_END -->\n'
-for p in [BASE/'S1东道主分析.md',T3/'三篇旗舰专题_研究闭环.md',T3/'十专题深度核验.md',ROOT/'交付文件/证据边界核验进度.md',ROOT/'项目交接_请新AI先读.md']:
-    text=p.read_text(encoding='utf-8');text=re.sub(r'\n*<!-- HOST_SOURCE_START -->.*?<!-- HOST_SOURCE_END -->\n*','',text,flags=re.S);p.write_text(text+md,encoding='utf-8')
+    md='\n\n<!-- HOST_SOURCE_START -->\n## 2026-11-17：主场来源与口径敏感性\n\n'+intro+'\n\n'+counter+'\n\n'+method+'\n\n'+boundary+'\n\n数据与方法：S1_东道主效应/01_来源与口径敏感性；复现脚本 `host_source_sensitivity.py`，页面集成与补充PDF脚本 `integrate_host_sensitivity.py`。2028尚未在本轮重训。\n<!-- HOST_SOURCE_END -->\n'
+    for p in [BASE/'S1东道主分析.md',T3/'三篇旗舰专题_研究闭环.md',T3/'十专题深度核验.md',ROOT/'交付文件/证据边界核验进度.md',ROOT/'项目交接_请新AI先读.md']:
+        text=p.read_text(encoding='utf-8');text=re.sub(r'\n*<!-- HOST_SOURCE_START -->.*?<!-- HOST_SOURCE_END -->\n*','',text,flags=re.S);p.write_text(text+md,encoding='utf-8')
 
 # Supplement preserves provenance of old figures rather than rewriting their units.
 pdfmetrics.registerFont(TTFont('HostCN',r'C:\Windows\Fonts\simhei.ttf'))
@@ -74,24 +82,25 @@ y=paragraph('补充结果：',y)
 for z in r[r.host_year.isin([2008,2012,2016])].itertuples():y=paragraph(f'{z.host_year} {z.host_NOC} · {z.方案}：差值{z.gap_pp:+.3f}，前拟合RMSPE={z.pre_rmspe:.3f}个百分点。',y)
 paragraph('完整CSV、对照权重、逐届小项覆盖、输入SHA256与复现脚本随项目交付。原始输入与既有主场图未覆盖；本补充不等于完成现行IOC核验，也未更新2028训练管线。',y);c.showPage();c.save()
 
-# Supersede the earlier global statement in generated pages and its generator.
-old='主场运动员行与2028预测尚未在本轮重新估计，其各自边界继续保留。'
-new='主场运动员行17案已复现，另建小项三情景对照：平均关联为正，巴西个案依方法改变。2028预测尚未在本轮重训。'
-for p in [*list((ROOT/'交付文件').rglob('index.html')),ROOT/'项目工作区/scripts/integrate_evidence_sensitivity.py']:
-    text=p.read_text(encoding='utf-8')
-    if old in text:p.write_text(text.replace(old,new),encoding='utf-8')
-p=ROOT/'README.md';text=p.read_text(encoding='utf-8');line='\n- [主场来源与口径敏感性](交付文件/任务三_专题深挖/S1_东道主效应/01_来源与口径敏感性/index.html)：原17案复现与小项15案三情景；巴西反例限定比较方法。\n'
-if '主场来源与口径敏感性](交付文件' not in text:p.write_text(text+line,encoding='utf-8')
-print('Integrated host evidence:',len(paths),'existing pages; standalone and two-page PDF supplement.')
+if '--pdf-only' not in sys.argv:
+    # Supersede the earlier global statement in generated pages and its generator.
+    old='主场运动员行与2028预测尚未在本轮重新估计，其各自边界继续保留。'
+    new='主场运动员行17案已复现，另建小项三情景对照：平均关联为正，巴西个案依方法改变。2028预测尚未在本轮重训。'
+    for p in [*list((ROOT/'交付文件').rglob('index.html')),ROOT/'项目工作区/scripts/integrate_evidence_sensitivity.py']:
+        text=p.read_text(encoding='utf-8')
+        if old in text:p.write_text(text.replace(old,new),encoding='utf-8')
+    p=ROOT/'README.md';text=p.read_text(encoding='utf-8');line='\n- [主场来源与口径敏感性](交付文件/任务三_专题深挖/S1_东道主效应/01_来源与口径敏感性/index.html)：原17案复现与小项15案三情景；巴西反例限定比较方法。\n'
+    if '主场来源与口径敏感性](交付文件' not in text:p.write_text(text+line,encoding='utf-8')
+    print('Integrated host evidence:',len(paths),'existing pages; standalone and two-page PDF supplement.')
 
-# Refresh the complete web reading edition after material updates.
-import runpy
-runpy.run_path(str(Path(__file__).with_name("publish_flagship_reading.py")))
+    # Refresh the complete web reading edition after material updates.
+    import runpy
+    runpy.run_path(str(Path(__file__).with_name("publish_flagship_reading.py")))
 
-# Render the web interval chart from the same CSV after material generation.
-import runpy
-runpy.run_path(str(Path(__file__).with_name('publish_host_interval_chart.py')))
+    # Render the web interval chart from the same CSV after material generation.
+    import runpy
+    runpy.run_path(str(Path(__file__).with_name('publish_host_interval_chart.py')))
 
-# Keep the shared table stylesheet on newly generated standalone evidence pages.
-runpy.run_path(str(Path(__file__).with_name('publish_unified_tables.py')))
-runpy.run_path(str(Path(__file__).with_name('publish_table_interactions.py')))
+    # Keep the shared table stylesheet on newly generated standalone evidence pages.
+    runpy.run_path(str(Path(__file__).with_name('publish_unified_tables.py')))
+    runpy.run_path(str(Path(__file__).with_name('publish_table_interactions.py')))
