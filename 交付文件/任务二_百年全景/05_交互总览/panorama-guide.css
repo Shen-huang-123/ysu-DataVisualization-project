@@ -35,3 +35,4 @@
   background:var(--ut-head,var(--surface,#fffefa)) !important;
   box-shadow:inset 0 -1px var(--ut-gold,#a58c5e);
 }
+.women-denominator-step { display:block; margin-top:.3rem; font-size:.875em; font-weight:400; }

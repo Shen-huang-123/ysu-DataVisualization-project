@@ -148,6 +148,10 @@
     get('women-denominators').replaceChildren(...data.map((d,i) => {
       const box = document.createElement('div');
       box.textContent = `${displayNoc(choices[i])} · 女性参赛 ${d.fr} / ${d.r} 条，女性获奖 ${d.fm} / ${d.m} 条，差值 ${signed(gap(d))} 个百分点。`;
+      const step = document.createElement('small');
+      step.className = 'women-denominator-step';
+      step.textContent = `按当前分母，每 1 条女性记录对应：参赛占比 ${(100/d.r).toFixed(2)}、获奖占比 ${(100/d.m).toFixed(2)} 个百分点。`;
+      box.append(step);
       return box;
     }));
     const sports = [...new Set(data.flatMap(d => [...d.sports.keys()]))].map(sport => {
