@@ -59,25 +59,22 @@ html body main .topic nav.ten-topic-step:not(#xz-nav) a:is(:hover,:focus-visible
 .review-bar-track i{display:block;height:100%;background:var(--review-accent,var(--sr-accent,currentColor))}
 
 body div.topic-publication-scope[aria-label] {
-  --scope-surface: #f2f5f4;
   --scope-ink: #253943;
   --scope-link: #24545b;
-  --scope-border: #bdcdce;
+  --scope-border: #25394333;
   width: 88%;
   box-sizing: border-box;
   margin: 2rem auto;
-  padding: 1rem clamp(1rem, 2vw, 1.75rem);
-  border: 1px solid var(--scope-border);
-  border-radius: .5rem;
-  background: var(--scope-surface) !important;
+  padding: 1rem 0;
+  border-block: 1px solid var(--scope-border);
+  background: transparent !important;
   color: var(--scope-ink) !important;
   line-height: 1.65;
 }
 body.xz-dark div.topic-publication-scope[aria-label] {
-  --scope-surface: #1c2b34;
   --scope-ink: #e4eded;
   --scope-link: #aaddda;
-  --scope-border: #485c65;
+  --scope-border: #e4eded33;
 }
 .topic-publication-scope p { margin: 0 0 .75rem; }
 body .topic-publication-scope :is(p, strong) { color: var(--scope-ink) !important; }

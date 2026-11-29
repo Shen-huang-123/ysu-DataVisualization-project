@@ -152,7 +152,7 @@ def publish_topic_scopes(task):
         text=text.replace(marker,block+marker,1)
         stylesheet=relative('../共享组件/research-closure.css')
         text=re.sub(r'<link[^>]*href=["\x27][^"\x27]*research-closure\.css[^"\x27]*["\x27][^>]*>', '',text)
-        text=text.replace('</head>',f'<link rel="stylesheet" href="{stylesheet}?v=9"></head>',1)
+        text=text.replace('</head>',f'<link rel="stylesheet" href="{stylesheet}?v=10"></head>',1)
         page.write_text(text,encoding='utf-8')
 
 
@@ -183,9 +183,9 @@ def publish_review_route(task=TASK):
         assert match,code
         close=text.index('</section>',match.end())
         text=text[:close]+nav+text[close:]
-    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=9',text)
+    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=10',text)
     if not count:
-        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=9"></head>',1)
+        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=10"></head>',1)
     path.write_text(text,encoding='utf-8')
     publish_chart_guides(task)
     publish_topic_scopes(task)
