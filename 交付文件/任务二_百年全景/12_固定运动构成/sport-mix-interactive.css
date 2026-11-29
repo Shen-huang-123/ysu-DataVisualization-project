@@ -43,3 +43,6 @@ body.xz-dark #mix-ranks li:first-child .mix-rank-bar { --mix-bar-color:#d4b277; 
   #mix-ranks li { grid-template-columns:1rem minmax(3.6rem,5.8rem) minmax(0,1fr) 3.65rem; gap:.35rem; }
 }
 @media(prefers-reduced-motion:reduce){#mix-explorer *{animation:none!important;transition:none!important}}
+.mix-overflow { overflow-x:auto; margin-bottom:1rem; }
+#mix-explorer .mix-overflow table { width:100%; font-variant-numeric:tabular-nums; }
+#mix-explorer .mix-selected-method > * { box-shadow:inset 0 -2px var(--sr-accent); }

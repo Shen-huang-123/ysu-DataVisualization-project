@@ -8,8 +8,8 @@
 <link href="../../共享组件/integrated-nav.css?v=9" id="supp-task-nav-assets" rel="stylesheet"/>
 <script defer="" src="../../共享组件/integrated-nav.js?v=5"></script>
 <link href="../../共享组件/chart-surface.css" id="chart-surface-theme" rel="stylesheet"/>
-<link rel="stylesheet" href="sport-mix-interactive.css?v=2">
-<script defer src="sport-mix-interactive.js?v=2"></script>
+<link rel="stylesheet" href="sport-mix-interactive.css?v=3">
+<script defer src="sport-mix-interactive.js?v=3"></script>
 </head>
 <body class="supplement-reading">
 <nav aria-label="作品导航" id="xz-nav"><a class="xz-brand" href="../../../index.html"><span class="xz-mark">晓</span><span>奥运数据观察</span></a><div class="xz-links"><a href="../../任务一_数据体检/index.html">01 数据体检</a><a aria-current="page" href="../05_交互总览/index.html">02 百年全景</a><a href="../../任务三_专题深挖/统一中文入口/index.html">03 专题深挖</a><a href="../../任务四_开放创作/index.html">04 洛杉矶2028</a><button aria-label="切换深浅主题" aria-pressed="false" data-supp-theme="" id="xz-theme" type="button">◐</button><button aria-controls="xz-menu" aria-expanded="false" id="xz-menu-button" type="button">目录 ☰</button></div></nav><aside aria-label="作品目录" hidden="" id="xz-menu"><h2>探索全部作品</h2><a href="../../任务一_数据体检/index.html">数据体检</a><a href="../05_交互总览/index.html">百年全景</a><a href="../../任务三_专题深挖/统一中文入口/index.html">专题深挖</a><a href="../../任务四_开放创作/index.html">洛杉矶2028</a></aside>
@@ -22,12 +22,17 @@
 <label>届次 <select id="mix-year"><option>2016</option><option>2020</option><option selected>2024</option></select></label>
 <label>统计口径 <select id="mix-mode"><option>全场实际</option><option>共同运动实际</option><option selected>共同运动固定权重</option></select></label>
 </div>
+<h3>三种口径并排比较</h3>
+<div class="mix-overflow"><table><thead><tr><th scope="col">口径</th><th scope="col">前五份额</th><th scope="col">较 2016（百分点）</th><th scope="col">有效获奖队数</th></tr></thead><tbody id="mix-methods"></tbody></table></div>
 <div id="mix-result" aria-live="polite">
 <dl class="mix-results"><div><dt>前五份额</dt><dd id="mix-share"></dd></div><div><dt>相较 2016</dt><dd id="mix-delta"></dd></div><div><dt>有效获奖代表团数</dt><dd id="mix-effective"></dd></div></dl>
 <h3>当届重新排名的前五</h3>
 <p id="mix-rank-scale"></p>
 <ol id="mix-ranks" role="list" aria-describedby="mix-rank-scale"></ol>
 <p id="mix-cohort"></p>
+<h3>哪些队进入或离开前五？</h3>
+<p>成员以 2016 年固定权重榜的前五为基准。份额增减按当前所选口径比较两届；无获奖行计为 0%。</p>
+<div class="mix-overflow"><table><thead><tr><th scope="col">代表团</th><th scope="col">成员变化</th><th scope="col">2016 份额</th><th scope="col" id="mix-current-year">当前份额</th><th scope="col">变化（百分点）</th></tr></thead><tbody id="mix-members"></tbody></table></div>
 </div>
 <h3>追查固定五队的逐运动贡献</h3>
 <p>这里比较 2016 与 2024，沿用同一组运动权重。</p>

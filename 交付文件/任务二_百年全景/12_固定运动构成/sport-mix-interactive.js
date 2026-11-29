@@ -8,6 +8,15 @@
   const ceiling = Math.ceil(Math.max(...teams.map(row => row[3]))*20)/20;
   get('mix-rank-scale').textContent = `份额刻度 0–${Math.round(ceiling * 100)}%，各届与各口径共用。`;
   let animation;
+  function tableRow(label, values) {
+    const row = document.createElement('tr');
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = label;
+    row.append(heading);
+    for (const value of values) row.insertCell().textContent = value;
+    return row;
+  }
   function render() {
     const selectedYear = Number(year.value);
     const selectedMode = mode.value;
@@ -39,6 +48,22 @@
         row.append(text);
       }
       return row;
+    }));
+    get('mix-methods').replaceChildren(...summaries.filter(row => row[0] === selectedYear).map(row => {
+      const reference = summaries.find(item => item[0] === 2016 && item[1] === row[1]);
+      const line = tableRow(row[1], [percent(row[6]), signed(100*(row[6]-reference[6])), row[7].toFixed(2)]);
+      line.classList.toggle('mix-selected-method', row[1] === selectedMode);
+      return line;
+    }));
+    const current = roster.slice(0,5).map(row => row[2]);
+    const previousShares = new Map(teams.filter(row => row[0] === 2016 && row[1] === selectedMode).map(row => [row[2],row[3]]));
+    const currentShares = new Map(roster.map(row => [row[2],row[3]]));
+    get('mix-current-year').textContent = selectedYear + ' 份额';
+    get('mix-members').replaceChildren(...[...new Set([...current,...baseline])].map(code => {
+      const before = previousShares.get(code) || 0;
+      const after = currentShares.get(code) || 0;
+      const status = current.includes(code) ? (baseline.includes(code) ? '留在前五' : '进入前五') : '离开前五';
+      return tableRow(teamName(code) + '（' + code + '）', [status,percent(before),percent(after),signed(100*(after-before))]);
     }));
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && get('mix-result').animate) {
       animation?.cancel();

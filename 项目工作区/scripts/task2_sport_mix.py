@@ -97,8 +97,8 @@ def publish_reading(report, payload):
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}｜百年全景</title>
 {assets}
-<link rel="stylesheet" href="sport-mix-interactive.css?v=2">
-<script defer src="sport-mix-interactive.js?v=2"></script>
+<link rel="stylesheet" href="sport-mix-interactive.css?v=3">
+<script defer src="sport-mix-interactive.js?v=3"></script>
 </head>
 <body class="supplement-reading">
 {nav}
@@ -111,12 +111,17 @@ def publish_reading(report, payload):
 <label>届次 <select id="mix-year"><option>2016</option><option>2020</option><option selected>2024</option></select></label>
 <label>统计口径 <select id="mix-mode"><option>全场实际</option><option>共同运动实际</option><option selected>共同运动固定权重</option></select></label>
 </div>
+<h3>三种口径并排比较</h3>
+<div class="mix-overflow"><table><thead><tr><th scope="col">口径</th><th scope="col">前五份额</th><th scope="col">较 2016（百分点）</th><th scope="col">有效获奖队数</th></tr></thead><tbody id="mix-methods"></tbody></table></div>
 <div id="mix-result" aria-live="polite">
 <dl class="mix-results"><div><dt>前五份额</dt><dd id="mix-share"></dd></div><div><dt>相较 2016</dt><dd id="mix-delta"></dd></div><div><dt>有效获奖代表团数</dt><dd id="mix-effective"></dd></div></dl>
 <h3>当届重新排名的前五</h3>
 <p id="mix-rank-scale"></p>
 <ol id="mix-ranks" role="list" aria-describedby="mix-rank-scale"></ol>
 <p id="mix-cohort"></p>
+<h3>哪些队进入或离开前五？</h3>
+<p>成员以 2016 年固定权重榜的前五为基准。份额增减按当前所选口径比较两届；无获奖行计为 0%。</p>
+<div class="mix-overflow"><table><thead><tr><th scope="col">代表团</th><th scope="col">成员变化</th><th scope="col">2016 份额</th><th scope="col" id="mix-current-year">当前份额</th><th scope="col">变化（百分点）</th></tr></thead><tbody id="mix-members"></tbody></table></div>
 </div>
 <h3>追查固定五队的逐运动贡献</h3>
 <p>这里比较 2016 与 2024，沿用同一组运动权重。</p>
