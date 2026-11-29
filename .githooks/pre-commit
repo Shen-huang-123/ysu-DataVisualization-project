@@ -1,0 +1,10 @@
+#!/bin/sh
+script='项目工作区/scripts/update_readme_token_usage.py'
+if command -v py >/dev/null 2>&1; then
+    py -3 "$script"
+elif command -v python3 >/dev/null 2>&1; then
+    python3 "$script"
+else
+    echo 'README usage: no Python interpreter available.' >&2
+fi
+exit 0
