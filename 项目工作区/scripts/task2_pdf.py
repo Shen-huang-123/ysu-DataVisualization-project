@@ -396,7 +396,7 @@ def make_report():
                 for heading, group in evidence.reading_sections(body):
                     y = wrap(c,heading,40,y,w-80,11,18,accent,'CNB')
                     for paragraph in group:
-                        y = wrap(c,paragraph,40,y,w-80,11.5,17,indent=True)-2
+                        y = wrap(c,paragraph,40,y,w-80,11.5,19.5,indent=True)-2
             else:
                 y = wrap(c,'图表解读',40,y,w-80,13,23,accent,'CNB')
                 y = wrap(c,body,40,y,w-80,11.5,19,indent=True)
