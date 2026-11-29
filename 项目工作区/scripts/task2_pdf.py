@@ -24,6 +24,7 @@ POSTER=OUT/'任务二_百年奥运全景_A2海报.pdf'
 
 pdfmetrics.registerFont(TTFont('CN',r'C:\Windows\Fonts\simhei.ttf'))
 pdfmetrics.registerFont(TTFont('CNB',r'C:\Windows\Fonts\simhei.ttf'))
+pdfmetrics.registerFont(TTFont('FormulaB',r'C:\Windows\Fonts\arialbd.ttf'))
 PAPER_RGB = (251, 250, 246)
 P={'paper':HexColor('#FBFAF6'),'ink':HexColor('#172A30'),'teal':HexColor('#247487'),'red':HexColor('#A64155'),'gold':HexColor('#C4903D'),'grey':HexColor('#68777D'),'line':HexColor('#D9DEDC')}
 
@@ -110,6 +111,9 @@ FIGURE_SCOPE = {
 def figure_on_report_paper(path, *, omit_asset_scope=False):
     with Image.open(path) as source:
         image = source.convert('RGB')
+    if path.name == HOST_FIGURE:
+        # The standalone asset includes its title, arithmetic and scope.
+        image = image.crop((0,round(image.height*.072),image.width,round(image.height*.875)))
     if omit_asset_scope:
         image = image.crop((0, 0, image.width, round(image.height*.93)))
     original_paper = image.getpixel((0, 0))
@@ -307,6 +311,9 @@ def add_report_navigation(document,page_numbers):
 
 CONCENTRATION_TABLE_TITLE = '前五份额的分段比较'
 CONCENTRATION_TABLE_HEADERS = ('统计口径','早期届次中位数','现代届次中位数')
+CONCENTRATION_TABLE_FINDING = '两种口径下，现代时段的前五份额中位数均低于早期。'
+HOST_FIGURE = 'B_主场效应准实验检验.png'
+BRAZIL_FORMULA = '−0.57 − (−0.70) ≈ +0.13'
 CONCENTRATION_TABLE_NOTE = '排除 1906。历史奖牌组代理截至 2016，2020 起 Event 标签泛化。'
 
 
@@ -334,7 +341,21 @@ def draw_concentration_table(c,w,y):
         c.setStrokeColor(P['line'])
         c.line(40,y-7,w-40,y-7)
         y-=22
-    return wrap(c,CONCENTRATION_TABLE_NOTE,40,y+2,w-80,9,15,P['grey'])-7
+    y = wrap(c,CONCENTRATION_TABLE_FINDING,40,y-1,w-80,11,18,P['teal'],'CNB')
+    return wrap(c,CONCENTRATION_TABLE_NOTE,40,y,w-80,9,15,P['grey'])-7
+
+
+def draw_brazil_formula(c,w,y):
+    c.setFillColor(HexColor('#F6EDEA'))
+    c.rect(40,y-15,w-80,35,fill=1,stroke=0)
+    wrap(c,'巴西 2016',52,y-2,100,12,18,P['red'],'CNB')
+    x = 137
+    size = 17
+    c.setFont('FormulaB',size)
+    c.setFillColor(P['ink'])
+    c.drawString(x,y-2,BRAZIL_FORMULA)
+    wrap(c,'个百分点',x+stringWidth(BRAZIL_FORMULA,'FormulaB',size)+11,y-2,90,11,17)
+    return y-35
 
 
 REPORT_ROUTE = (
@@ -399,18 +420,30 @@ def sync_report_reading():
             cells = ''.join(f'<th scope="col">{value}</th>' for value in CONCENTRATION_TABLE_HEADERS)
             records = ''.join('<tr><th scope="row">'+row[0]+'</th>'+''.join(f'<td>{v}</td>' for v in row[1:])+'</tr>' for row in rows)
             block = (f'<h3 id="concentration-periods">{CONCENTRATION_TABLE_TITLE}</h3>\n'
-                     f'<table><thead><tr>{cells}</tr></thead><tbody>{records}</tbody></table>\n<p>{CONCENTRATION_TABLE_NOTE}</p>')
+                     f'<table><thead><tr>{cells}</tr></thead><tbody>{records}</tbody></table>\n'
+                     f'<p><strong>{CONCENTRATION_TABLE_FINDING}</strong></p>\n<p>{CONCENTRATION_TABLE_NOTE}</p>')
         else:
             anchor = '## B. 强国兴衰'
             table = '\n'.join('| '+' | '.join(row)+' |' for row in
                               (CONCENTRATION_TABLE_HEADERS,('---','---','---'),*rows))
-            block = f'### {CONCENTRATION_TABLE_TITLE}\n\n{table}\n\n{CONCENTRATION_TABLE_NOTE}'
+            block = f'### {CONCENTRATION_TABLE_TITLE}\n\n{table}\n\n**{CONCENTRATION_TABLE_FINDING}**\n\n{CONCENTRATION_TABLE_NOTE}'
         assert anchor in source
         source = source.replace(anchor,f'{start}\n{block}\n{end}\n\n{anchor}',1)
         if suffix=='html' and 'id="host-matched-evidence"' not in source:
             marker = '九个案例平均DID为'
             paragraph = source.rfind('<p>',0,source.index(marker))
             source = source[:paragraph]+source[paragraph:].replace('<p>','<p id="host-matched-evidence">',1)
+        start,end = '<!-- brazil-formula:start -->','<!-- brazil-formula:end -->'
+        if start in source:
+            left,right = source.index(start),source.index(end)+len(end)+2
+            source = source[:left]+source[right:]
+        if suffix=='html':
+            offset = source.index('</p>',source.index('id="host-matched-evidence"'))+len('</p>')
+            formula = f'<p><strong>巴西 2016　{BRAZIL_FORMULA} 个百分点</strong></p>'
+        else:
+            offset = source.index('\n',source.index('![主场效应准实验检验]'))
+            formula = f'**巴西 2016　{BRAZIL_FORMULA} 个百分点**'
+        source = source[:offset]+f'\n\n{start}\n{formula}\n{end}\n\n'+source[offset:].lstrip('\n')
         path.write_text(source,encoding='utf-8')
 
 
@@ -539,6 +572,8 @@ def make_report():
             y = below_figure-14
             if img == 'A_规模扩张与奖牌集中度.png':
                 y = draw_concentration_table(c,w,y)
+            if img == HOST_FIGURE:
+                y = draw_brazil_formula(c,w,y)
             if is_extra:
                 for heading, group in evidence.reading_sections(body):
                     y = wrap(c,heading,40,y,w-80,11,18,accent,'CNB')
