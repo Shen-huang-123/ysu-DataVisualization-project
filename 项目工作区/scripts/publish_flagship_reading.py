@@ -113,7 +113,7 @@ strap.string='让结论经过反例，再接受检验。'
 hero.h1.insert_after(strap)
 hero.append(rail)
 s.body['class']=s.body.get('class',[])+['flagship-reading']
-s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css?v=3'))
+s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css?v=4'))
 for a in s.select('#xz-nav .xz-links a'):
  a.attrs.pop('aria-current',None)
  if a.get('href','').endswith('统一中文入口/index.html'):a['aria-current']='page'

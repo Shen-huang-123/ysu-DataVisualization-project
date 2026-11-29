@@ -107,10 +107,10 @@ html body.uncertainty-reading h2[id^="evidence-section-"]:target {
 html body.flagship-reading .rank-slope p{margin:1rem 0 .25rem;font-size:.9rem;color:var(--sr-ink)}
 
 /* The flagship reading page shares the task navigation and theme tokens. */
-html body.flagship-reading{--flagship-gold:#88662e;--flagship-tint:#527d8c1c;--flagship-warm:#b8925817}
+html body.flagship-reading{overflow-x:clip;--flagship-gold:#88662e;--flagship-tint:#527d8c1c;--flagship-warm:#b8925817}
 html body.flagship-reading.xz-dark,html[data-supp-theme=dark] body.flagship-reading{--flagship-gold:#ddc393;--flagship-tint:#426d812c;--flagship-warm:#c09c6120}
 html body.flagship-reading .flagship-hero{position:relative;isolation:isolate;padding:clamp(26px,6vw,92px) 0 clamp(22px,4vw,52px);border-bottom:1px solid var(--sr-line)}
-html body.flagship-reading .flagship-hero::before{content:"";position:absolute;z-index:-1;inset:-2rem -3vw 0;pointer-events:none;mask-image:linear-gradient(transparent,#000 17%,#000 77%,transparent);background:radial-gradient(ellipse at 79% 20%,var(--flagship-warm),transparent 54%),radial-gradient(ellipse at 8% 5%,var(--flagship-tint),transparent 64%)}
+html body.flagship-reading .flagship-hero::before{content:"";position:absolute;z-index:-1;inset-block:-2rem 0;inset-inline:calc((100% - 100vw)/2);pointer-events:none;mask-image:linear-gradient(transparent,#000 17%,#000 77%,transparent);background:radial-gradient(ellipse at 79% 20%,var(--flagship-warm),transparent 54%),radial-gradient(ellipse at 8% 5%,var(--flagship-tint),transparent 64%)}
 html body.flagship-reading .flagship-hero .method-actions{margin:0 0 clamp(28px,5vw,72px);border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 28px}
 html body.flagship-reading .flagship-hero .flagship-kicker{color:var(--flagship-gold);font-size:13px;letter-spacing:.1em}
 html body.flagship-reading .flagship-hero h1{font-size:clamp(40px,7vw,98px)!important;line-height:1.08!important;margin:12px 0 16px!important;max-width:16ch!important}
@@ -122,9 +122,9 @@ html body.flagship-reading .flagship-chapters a:is(:hover,:focus-visible){border
 html body.flagship-reading .flagship-topic-code{color:var(--flagship-gold);font-size:12px}
 html body.flagship-reading .flagship-chapters a strong{font-size:clamp(16px,2vw,23px)}
 html body.flagship-reading .flagship-topic-finding{color:var(--sr-muted);font-size:13px}
-html body.flagship-reading .flagship-chapter{max-width:1120px;margin-inline:auto;padding-block:clamp(22px,4vw,55px)}
+html body.flagship-reading .flagship-chapter{width:100%;max-width:none;padding-block:clamp(22px,4vw,55px)}
 html body.flagship-reading .flagship-chapter .argument-copy{max-width:88ch}
-html body.flagship-reading .flagship-chapter :is(.rank-slope,.rc-evidence){max-width:940px;margin:1.8rem 0 2rem}
+html body.flagship-reading .flagship-chapter :is(.rank-slope,.rc-evidence){width:100%;max-width:none;box-sizing:border-box;margin:1.8rem 0 2rem}
 html body.flagship-reading .rank-slope :is(figcaption,.rank-head),html body.flagship-reading .rc-evidence figcaption{line-height:1.45}
 @media(max-width:580px){
  html body.flagship-reading .flagship-hero .flagship-chapters{grid-template-columns:1fr;gap:0}
