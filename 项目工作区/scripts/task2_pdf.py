@@ -48,7 +48,7 @@ def header(c,w,h,kicker,title,page=None):
     if page is not None:
         c.setFont('CN',8); c.setFillColor(P['grey'])
         c.drawString(40,24,'任务二  /  百年奥运全景')
-        c.drawRightString(w-40,24,f'{page:02d}  /  18')
+        c.drawRightString(w-40,24,f'{page:02d}  /  26')
 
 
 def wrap(c,text,x,y,maxw,size=10,leading=16,color=None,font='CN', *, indent=False):
@@ -257,14 +257,14 @@ def report_cover(c,w,h):
 
 def add_report_navigation(document):
     chapters = [
-        ('摘要与研究设计',2), ('A 奖牌格局',3), ('B 代表团兴衰',7),
-        ('C 女性参与',12), ('D 项目演化',15), ('结论',18),
+        ('摘要与研究设计',2), ('A 奖牌格局',3), ('B 代表团兴衰',9),
+        ('C 女性参与',16), ('D 项目演化',21), ('结论',26),
     ]
-    if len(document) != 18:
+    if len(document) != 26:
         raise ValueError('任务二报告章节页码与生成结构不符')
     document.set_toc([[1,'封面',1], *[[1,title,page] for title,page in chapters]])
     from pymupdf import LINK_GOTO, Rect
-    for index, page in enumerate((3,7,12,15)):
+    for index, page in enumerate((3,9,16,21)):
         x = 40 + index*70
         document[0].insert_link({'kind': LINK_GOTO, 'from': Rect(x,702,x+70,728), 'page': page-1})
 
@@ -331,6 +331,12 @@ def make_report():
     for code,title,description in overview:
         y = wrap(c,f'{code}  {title}',40,y-7,78,11,20,CHAPTER_COLORS[code],'CNB')+20
         y = wrap(c,description,133,y,w-173,11,20)
+    y = wrap(c,'讲解路线',40,y-24,w-80,15,23,P['teal'],'CNB')
+    y = wrap(c,'先在 A 固定运动权重，验证前五份额是否仍回升，再看头部成员换了谁。'
+             '接着在 B 点开美国的反向届次，核对全场分母。C 沿用分母视角，追到不同运动对女性占比差的贡献。'
+             '最后在 D 点选更替名单，回看运动本身何时出现、重返或未再出现。',
+             40,y-3,w-80,11.5,20,indent=True)
+    assert y > 47
     c.showPage()
     pages=[
       ('A 规模与集中度','规模扩张没有带来同等程度的奖牌垄断','A_规模扩张与奖牌集中度.png','1896年只有380条参赛记录、12个代表团和143条运动员奖牌记录；到2024年分别达到14,892条、206个和2,281条。与此同时，前五代表团奖牌记录份额由83.9%下降到41.8%。绝对奖牌记录随项目与团体规模膨胀，但相对统治力长期下降。','运动员记录口径；前五份额用于同届比较，不等于官方小项奖牌份额。'),
@@ -359,6 +365,16 @@ def make_report():
                  ('A 固定运动构成','固定运动构成后，前五份额仍回升',mix_figure,
                   '全场前五份额从 39.35% 升至 41.78%。将三届共有的 31 类运动固定在同一组运动权重后，2016 到 2024 年仍由 39.20% 升至 41.64%，有效获奖代表团数从 21.03 降至 19.14。',
                   '方法与复算：任务二／12_固定运动构成，含三口径、逐队份额、逐运动贡献及敏感性表。'))
+    import publish_task2_evidence_charts as evidence
+    evidence.draw(write_assets=False)
+    extended = []
+    for code,filename,title,scope,reading,source in evidence.cases:
+        FIGURE_SCOPE[filename] = scope
+        extended.append((code+' 扩展核心图',title,filename,reading,
+                         '复核数据：'+Path(source).name))
+    for code in 'ABCD':
+        last = max(i for i,item in enumerate(pages) if item[0].startswith(code+' '))
+        pages[last+1:last+1] = [item for item in extended if item[0].startswith(code+' ')]
     p=3
     for kicker,title,img,body,note in pages:
         bg(c,w,h); header(c,w,h,kicker,title,p)
@@ -374,7 +390,7 @@ def make_report():
             accent = CHAPTER_COLORS[kicker[0]]
             y = wrap(c,'图表解读',40,below_figure-14,w-80,13,23,accent,'CNB')
             y = wrap(c,body,40,y,w-80,11.5,19,indent=True)
-            for heading, paragraph in zip(('如何读图','比较与边界'), FIGURE_INTERPRETATION[img]):
+            for heading, paragraph in zip(('如何读图','比较与边界'), FIGURE_INTERPRETATION.get(img, ())):
                 y = wrap(c,heading,40,y-6,w-80,11,20,accent,'CNB')
                 y = wrap(c,paragraph,40,y,w-80,11.5,19,indent=True)
             assert y >= 47, f'图表解读与页脚重叠：{img}'
