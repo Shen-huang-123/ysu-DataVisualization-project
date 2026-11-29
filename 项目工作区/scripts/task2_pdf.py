@@ -51,18 +51,35 @@ def header(c,w,h,kicker,title,page=None):
         c.drawRightString(w-40,24,f'{page:02d}  /  26')
 
 
-def wrap(c,text,x,y,maxw,size=10,leading=16,color=None,font='CN', *, indent=False):
-    c.setFont(font,size); c.setFillColor(color or P['ink']); line=''; lines=[]
+def wrap(c,text,x,y,maxw,size=10,leading=16,color=None,font='CN', *, indent=False, emphasize_lead=False):
+    c.setFillColor(color or P['ink'])
+    lead_length = text.index('。')+1 if emphasize_lead and '。' in text else len(text) if emphasize_lead else 0
     first_indent = 2*size if indent else 0
-    for ch in text:
-        test=line+ch
-        if stringWidth(test,font,size)>maxw-(first_indent if not lines else 0) and line: lines.append(line); line=ch
-        else: line=test
-    if line: lines.append(line)
-    for index, ln in enumerate(lines):
-        c.drawString(x+(first_indent if index == 0 else 0),y,ln)
+    line_start = 0
+    offset = first_indent
+    advance = 0
+
+    def draw_line(end, baseline):
+        split = min(end,max(line_start,lead_length))
+        lead = text[line_start:split]
+        if lead:
+            c.setFont('CNB',size)
+            c.drawString(x+offset,baseline,lead)
+        c.setFont(font,size)
+        c.drawString(x+offset+stringWidth(lead,'CNB',size),baseline,text[split:end])
+
+    for index, ch in enumerate(text):
+        width = stringWidth(ch,'CNB' if index < lead_length else font,size)
+        if index > line_start and advance+width > maxw-offset:
+            draw_line(index,y)
+            y-=leading
+            line_start,offset,advance = index,0,0
+        advance+=width
+    if text:
+        draw_line(len(text),y)
         y-=leading
     return y
+
 
 def image_fit(c,source,x,y,w,h, *, align_top=False):
     im=ImageReader(str(source) if isinstance(source, Path) else source); iw,ih=im.getSize(); scale=min(w/iw,h/ih); nw,nh=iw*scale,ih*scale
@@ -88,9 +105,11 @@ FIGURE_SCOPE = {
 }
 
 
-def figure_on_report_paper(path):
+def figure_on_report_paper(path, *, omit_asset_scope=False):
     with Image.open(path) as source:
         image = source.convert('RGB')
+    if omit_asset_scope:
+        image = image.crop((0, 0, image.width, round(image.height*.93)))
     original_paper = image.getpixel((0, 0))
     difference = ImageChops.difference(image, Image.new('RGB', image.size, original_paper))
     bounds = difference.getbbox()
@@ -110,8 +129,8 @@ def figure_on_report_paper(path):
     return image
 
 
-def report_figure(c, name, x, y, width, height, *, align_top=False, source=FIG, caption_size=8.6):
-    image = figure_on_report_paper(source/name)
+def report_figure(c, name, x, y, width, height, *, align_top=False, source=FIG, caption_size=8.6, omit_asset_scope=False):
+    image = figure_on_report_paper(source/name, omit_asset_scope=omit_asset_scope)
     bottom = image_fit(c, image, x, y, width, height, align_top=align_top)
     return wrap(c, '图注｜' + FIGURE_SCOPE[name], x, bottom-12, width, caption_size, max(12, caption_size+3), P['grey'])
 
@@ -255,7 +274,7 @@ def report_cover(c,w,h):
     c.showPage()
 
 
-def add_report_navigation(document):
+def add_report_navigation(document,page_numbers):
     chapters = [
         ('摘要与研究设计',2), ('A 奖牌格局',3), ('B 代表团兴衰',9),
         ('C 女性参与',16), ('D 项目演化',21), ('结论',26),
@@ -267,6 +286,76 @@ def add_report_navigation(document):
     for index, page in enumerate((3,9,16,21)):
         x = 40 + index*70
         document[0].insert_link({'kind': LINK_GOTO, 'from': Rect(x,702,x+70,728), 'page': page-1})
+
+    for page_index,entries in ((1,REPORT_ROUTE),(len(document)-1,REPORT_CONCLUSIONS)):
+        for _,title,_,target in entries:
+            hits=document[page_index].search_for(title)
+            if len(hits)!=1:
+                raise ValueError(f'无法唯一定位报告证据链接：{title}')
+            document[page_index].insert_link({
+                'kind': LINK_GOTO, 'from': hits[0] + (-2,-3,60,3),
+                'page': page_numbers[target]-1,
+            })
+
+
+REPORT_ROUTE = (
+    ('A','获奖队更多，前五份额也回升','从 2016 到 2024 的全场分布入手，再看哪些队贡献了份额变化。','A_覆盖与有效队数百年轨迹.png'),
+    ('B','美国获奖记录增加，份额反而下降','把视角缩到一支队伍，核对两届的获奖行数和全场分母。','B_十二代表团兴衰曲线.png'),
+    ('C','女性参赛接近半数，运动贡献有正有负','换到女性获奖与参赛占比，看看哪些运动把总体差值推高或拉低。',next(row[2] for row in CASES if row[0]=='C')),
+    ('D','运动净减两类，实际更替十四类','最后回到赛程，拆开首次出现、重返和未再出现。','D_项目新增退出重返流向.png'),
+)
+
+REPORT_CONCLUSIONS = (
+    ('A','长期前五份额由 83.9% 降至 41.8%','1896—2024 的端点对照显示，获奖记录增加的同时，头部份额长期下降。','A_规模扩张与奖牌集中度.png'),
+    ('A','近届前五份额由 39.3% 回升至 41.8%','2016—2024 的获奖覆盖扩大，有效获奖队数从 21.1 降至 18.9。','A_覆盖与有效队数百年轨迹.png'),
+    ('B','美国获奖记录增加，份额反而下降','比较两届时，全场分母的扩张可能快过单队获奖记录的增长。','B_十二代表团兴衰曲线.png'),
+    ('C','参赛、获奖和赛程呈现三种比例','巴黎女性参赛行占 49.1%，获奖行占 50.3%，女子专属小项占 45.9%。','C_女性三层平权曲线.png'),
+    ('D','运动净减两类，实际更替十四类','拆解 1900 至 1904 年运动更替，才能看到净变化背后的新增与重返。','D_项目新增退出重返流向.png'),
+)
+
+
+def sync_report_reading():
+    from html import escape
+    targets = {
+        'A_规模扩张与奖牌集中度.png': 'medals',
+        'A_覆盖与有效队数百年轨迹.png': '../11_四视角独立交付/四视角核心图复核.html#view-A',
+        'B_十二代表团兴衰曲线.png': 'team-share-case',
+        next(row[2] for row in CASES if row[0]=='C'): 'women',
+        'C_女性三层平权曲线.png': 'women',
+        'D_项目新增退出重返流向.png': 'sports',
+    }
+    for target,href in targets.items():
+        if not href.startswith('../'):
+            targets[target] = '#'+href
+    for suffix in ('html','md'):
+        path, = REPORT.parent.glob(f'01_*高分版.{suffix}')
+        source = path.read_text(encoding='utf-8')
+        for heading,entries,anchor in (
+            ('讲解路线', REPORT_ROUTE, '<h2 id="method">' if suffix=='html' else '## 0. 研究设计'),
+            ('结论与证据', REPORT_CONCLUSIONS, '<h2 id="reproduce">' if suffix=='html' else '## 证据边界'),
+        ):
+            start = f'<!-- report-navigation-{heading}:start -->'
+            end = f'<!-- report-navigation-{heading}:end -->'
+            if start in source:
+                left,right = source.index(start),source.index(end)+len(end)+2
+                source = source[:left]+source[right:]
+            if suffix=='html':
+                items = ''.join(f'<li><a href="{targets[target]}">{code} · {escape(title)}</a>。{escape(description)}</li>'
+                                for code,title,description,target in entries)
+                block = f'<h3>{heading}</h3>\n<ol>{items}</ol>'
+            else:
+                block = '### '+heading+'\n\n'+'\n'.join(
+                    f'- [{code} · {title}]({targets[target] if targets[target].startswith("../") else "./01_百年奥运全景分析_高分版.html"+targets[target]})。{description}'
+                    for code,title,description,target in entries)
+            source = source.replace(anchor,f'{start}\n{block}\n{end}\n\n{anchor}',1)
+        path.write_text(source,encoding='utf-8')
+
+
+def evidence_link(c,w,y,code,title,description):
+    accent=CHAPTER_COLORS[code]
+    wrap(c,code,40,y,18,11,16,accent,'CNB')
+    y=wrap(c,title+'  查看证据',64,y,w-104,11.5,17,accent,'CNB')
+    return wrap(c,description,64,y,w-104,10.5,15)
 
 
 FIGURE_INTERPRETATION = {
@@ -321,21 +410,9 @@ def make_report():
     y-=22; y=wrap(c,'统一口径',40,y,w-80,16,24,P['teal'],'CNB')
     bullets=['主分析使用运动员记录口径；团体项目每名获奖成员均形成记录。','排除1906；URS、GDR、FRG、GER等历史政体分别统计。','2020年Event字段泛化，不计算小项数；2024年采用官方329小项补充表。','无参赛记录留空，不自动视为零；描述性比较不冒充因果估计。']
     for b in bullets: y=wrap(c,'· '+b,48,y-7,w-96,11.5,21)
-    y = wrap(c,'四个视角如何一起读',40,y-18,w-80,15,23,P['teal'],'CNB')
-    overview = (
-        ('A','奖牌格局','看全场参赛规模和获奖记录如何增长，再用同届前五份额衡量集中度。'),
-        ('B','代表团兴衰','把同届份额拆到代表团，结合缺席与政体变化辨认断点，再查看主场对照。'),
-        ('C','女性参与','分别比较女性参赛记录、获奖记录和女子专属小项，占比相近时追查运动构成。'),
-        ('D','项目演化','比较小项总量的长期变化，再用运动大类的新增、重返和未再出现解释届间更替。'),
-    )
-    for code,title,description in overview:
-        y = wrap(c,f'{code}  {title}',40,y-7,78,11,20,CHAPTER_COLORS[code],'CNB')+20
-        y = wrap(c,description,133,y,w-173,11,20)
-    y = wrap(c,'讲解路线',40,y-24,w-80,15,23,P['teal'],'CNB')
-    y = wrap(c,'先在 A 固定运动权重，验证前五份额是否仍回升，再看头部成员换了谁。'
-             '接着在 B 点开美国的反向届次，核对全场分母。C 沿用分母视角，追到不同运动对女性占比差的贡献。'
-             '最后在 D 点选更替名单，回看运动本身何时出现、重返或未再出现。',
-             40,y-3,w-80,11.5,20,indent=True)
+    y = wrap(c,'讲解路线',40,y-22,w-80,15,23,P['teal'],'CNB')
+    for code,title,description,target in REPORT_ROUTE:
+        y = evidence_link(c,w,y-12,code,title,description)
     assert y > 47
     c.showPage()
     pages=[
@@ -378,6 +455,7 @@ def make_report():
     for code in 'ABCD':
         last = max(i for i,item in enumerate(pages) if item[0].startswith(code+' '))
         pages[last+1:last+1] = [item for item in extended if item[0].startswith(code+' ')]
+    page_numbers = {row[2]: page for page,row in enumerate(pages,3)}
     p=3
     for kicker,title,img,body,note in pages:
         bg(c,w,h); header(c,w,h,kicker,title,p)
@@ -389,17 +467,20 @@ def make_report():
             end = wrap(c,body,40,y-4,w-80,9.2,14,indent=True)
             assert end >= 47, 'B 视角正文与页脚重叠'
         else:
-            below_figure = report_figure(c,img,40,282,w-80,h-394,align_top=True)
+            is_extra = img in evidence_images
+            below_figure = report_figure(c,img,40,282,w-80,h-394-(22 if is_extra else 0),
+                                         align_top=True,omit_asset_scope=is_extra)
             accent = CHAPTER_COLORS[kicker[0]]
             y = below_figure-14
-            if img in evidence_images:
+            if is_extra:
                 for heading, group in evidence.reading_sections(body):
                     y = wrap(c,heading,40,y,w-80,11,18,accent,'CNB')
-                    for paragraph in group:
-                        y = wrap(c,paragraph,40,y,w-80,11.5,19.5,indent=True)-2
+                    for index, paragraph in enumerate(group):
+                        y = wrap(c,paragraph,40,y,w-80,11.5,19.5,indent=True,
+                                 emphasize_lead=heading=='图表解读' and index==0)-2
             else:
                 y = wrap(c,'图表解读',40,y,w-80,13,23,accent,'CNB')
-                y = wrap(c,body,40,y,w-80,11.5,19,indent=True)
+                y = wrap(c,body,40,y,w-80,11.5,19,indent=True,emphasize_lead=True)
                 for heading, paragraph in zip(('如何读图','比较与边界'), FIGURE_INTERPRETATION.get(img, ())):
                     y = wrap(c,heading,40,y-6,w-80,11,20,accent,'CNB')
                     y = wrap(c,paragraph,40,y,w-80,11.5,19,indent=True)
@@ -409,16 +490,15 @@ def make_report():
     bg(c,w,h); header(c,w,h,'结论','结论：扩张中的去集中化',p)
     y = panorama_overview(c,w,h-121)
     y = wrap(c,'综合解读',40,y-12,w-80,12,20,P['teal'],'CNB')
-    y=wrap(c,'奥运百年发展的核心，不只是“更多”，而是覆盖更广、权力更分散、平权更接近，同时仍保留结构差异。规模扩张带来绝对奖牌记录通胀，却没有制造同等程度的强国垄断；强国格局在历史断点中重组；女性人数平权接近实现，但项目机会仍未完全对称；项目表则通过持续增删回应时代。',40,y,w-80,12,22,indent=True)
-    y=wrap(c,'这些结果可以互相核对。先用 A 的获奖覆盖与集中度区分规模和分布，再用 B 的美国案例核对绝对数与相对份额。'
-           '在 C 中，核对三个分母和运动贡献的抵消；在 D 中，把净变化拆成新增、重返和未再出现。'
-           '跨届推断仍受团队记录、历史政体、早期覆盖和小项标签可比性的约束。',40,y-10,w-80,12,22,indent=True)
-    y=wrap(c,'交互版本：任务二_百年全景/05_交互总览/index.html（离线打开）',40,y-15,w-80,9.5,15,P['teal'],'CNB')
+    for code,title,description,target in REPORT_CONCLUSIONS:
+        y = evidence_link(c,w,y-6,code,title,description)
+    y=wrap(c,'交互版本：任务二_百年全景/05_交互总览/index.html（离线打开）',40,y-12,w-80,9.5,15,P['teal'],'CNB')
+    assert y > 47
     footer_note(c,w,'数据与代码：任务一归一数据、2024官方329小项补充表、任务二复现脚本。全部结论均受所声明统计口径约束。')
     c.save()
     import pymupdf
     with pymupdf.open(REPORT) as document:
-        add_report_navigation(document)
+        add_report_navigation(document,page_numbers)
         document.saveIncr()
 
 
@@ -507,6 +587,7 @@ def draw_poster(print_figures):
 
 if __name__ == "__main__":
     make_report()
+    sync_report_reading()
     make_poster()
     print(REPORT)
     print(POSTER)
