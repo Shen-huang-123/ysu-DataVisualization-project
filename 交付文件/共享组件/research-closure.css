@@ -28,9 +28,17 @@
 .ten-topic-groups li a{font-weight:700}
 .ten-topic-groups li a span{font-size:.85em;margin-right:.4em}
 .ten-topic-groups li p{margin:.4rem 0 0;font-size:.92em;opacity:.86}
-.ten-topic-step{display:block;margin:22px 0 0;padding:12px 0;border-top:1px solid var(--sr-line,#89999c55);scroll-margin-top:90px}
-.ten-topic-step div{display:flex;flex-wrap:wrap;gap:10px 24px}
-.ten-topic-step div a{display:inline-block}
+main .topic nav.ten-topic-step{position:static;display:block;margin:22px 0 0;padding:1rem 0 0;border:0;border-top:1px solid var(--review-line,var(--sr-line,#89999c55));background:none;color:inherit;backdrop-filter:none;overflow:visible}
+.ten-topic-step p{display:flex;align-items:baseline;flex-wrap:wrap;gap:.35rem .75rem;margin:0 0 .45rem}
+.ten-topic-position{font-variant-numeric:tabular-nums;font-weight:700}
+.ten-topic-step .ten-topic-flagship{margin:0}
+.ten-topic-transition{color:var(--review-muted,var(--sr-muted,currentColor));min-width:0}
+.ten-topic-step div{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem 1.25rem}
+html body main .topic nav.ten-topic-step:not(#xz-nav) a{display:inline-flex;align-items:center;min-height:44px;padding:.25rem 0;border:0;border-radius:0;background:transparent;color:var(--review-muted,var(--sr-muted,currentColor));font-size:.9rem;white-space:normal;text-underline-offset:.3em}
+html body main .topic nav.ten-topic-step:not(#xz-nav) :is(.ten-topic-proof,.ten-topic-next){color:var(--review-accent,var(--sr-accent,currentColor));font-weight:700}
+html body main .topic nav.ten-topic-step:not(#xz-nav) a:is(:hover,:focus-visible){background:transparent;text-decoration:underline}
+.ten-topic-next{margin-inline-start:auto}
+@media(max-width:620px){.ten-topic-transition{flex-basis:100%}.ten-topic-next{margin-inline-start:0}}
 @media(max-width:760px){.ten-topic-groups{grid-template-columns:1fr}}
 
 .ten-topic-flagship{display:inline-block;margin-inline-start:.6rem;padding:0 .45em;border:1px solid currentColor;border-radius:4px;color:var(--sr-accent,var(--nr-accent,currentColor));font-size:.8em;font-weight:700}

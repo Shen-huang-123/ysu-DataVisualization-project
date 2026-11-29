@@ -140,24 +140,24 @@ def publish_review_route(task=TASK):
             links.insert(0,f'<a href="#{prior[0]}">← 上一站：{escape(prior[1])}</a>')
         if i+1<len(STOPS):
             following=STOPS[i+1]
-            links.append(f'<a href="#{following[0]}">下一站：{escape(following[1])} →</a>')
+            links.append(f'<a class="ten-topic-next" href="#{following[0]}">下一站：{escape(following[1])} →</a>')
         else:
-            links[-1]=f'<a href="{PORTAL}">回到任务三路线 →</a>'
+            links[-1]=f'<a class="ten-topic-next" href="{PORTAL}">回到任务三路线 →</a>'
         summary = STAGE_ENDS.get(code)
         overview = f'<p class="ten-topic-summary"><strong>本段小结</strong> {escape(summary)}</p>' if summary else ''
         if code in FLAGSHIPS:
             caption,anchor=FLAGSHIPS[code]
-            links.insert(0,f'<a href="三篇旗舰专题_研究闭环.html#{anchor}">主讲证据：{caption}</a>')
+            links.insert(0,f'<a class="ten-topic-proof" href="三篇旗舰专题_研究闭环.html#{anchor}">主讲证据：{caption}</a>')
         closing = CLOSING if i==len(STOPS)-1 else ''
         nav=(f'{begin}{overview}{closing}<nav class="ten-topic-step" aria-label="第 {i+1} 站，共十站">'
-             f'<p>第 {i+1} / 10 站 {flagship_tag(code)} · {escape(transition)}</p><div>{"".join(links)}</div></nav>{end}')
+             f'<p><span class="ten-topic-position">第 {i+1} / 10 站</span>{flagship_tag(code)}<span class="ten-topic-transition">{escape(transition)}</span></p><div>{"".join(links)}</div></nav>{end}')
         match=re.search(r'<section\b[^>]*\bid=[\x22\x27]'+code+r'[\x22\x27][^>]*>',text)
         assert match,code
         close=text.index('</section>',match.end())
         text=text[:close]+nav+text[close:]
-    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=6',text)
+    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=7',text)
     if not count:
-        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=6"></head>',1)
+        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=7"></head>',1)
     path.write_text(text,encoding='utf-8')
     publish_chart_guides(task)
 
