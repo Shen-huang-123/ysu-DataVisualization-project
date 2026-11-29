@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import sys
 import pandas as pd
+from task3_flagship_figures import flagship_figures
 
 ROOT=Path(__file__).resolve().parents[2]
 D=ROOT/'交付文件'
@@ -40,9 +41,10 @@ cases = (
 body = '<div class="rc-tabs" role="group" aria-label="选择研究专题">'+''.join(
     f'<button type="button" data-rc-case="{i}" aria-pressed="{str(i==0).lower()}">{case[0]}</button>'
     for i,case in enumerate(cases))+'</div>'
+figures = flagship_figures(D)
 for i,(_,question,finding,method,boundary,primary,secondary) in enumerate(cases):
     body += (f'<article data-rc-panel="{i}" {"hidden" if i else ""}><h3>{question}</h3>'
-             f'<p class="rc-finding">{finding}</p><dl><dt>怎样检验</dt><dd>{method}</dd>'
+             f'<p class="rc-finding">{finding}</p>{figures[i]}<dl><dt>怎样检验</dt><dd>{method}</dd>'
              f'<dt>反例与边界</dt><dd>{boundary}</dd></dl>'
              f'<p><a href="{primary[1]}">{primary[0]}</a> · <a href="{secondary[1]}">{secondary[0]}</a></p></article>')
 body += ('<p><a href="../三篇旗舰专题_研究闭环.html">阅读三篇完整研究</a> · '
@@ -71,8 +73,9 @@ for name,markup in pages.items():
         assert marker in s
         s=s.replace(marker,marker+block,1)
     prefix=os.path.relpath(D/'共享组件',path.parent).replace('\\','/')
+    s=s.replace('research-closure.css?v=1','research-closure.css?v=2') if name.startswith('任务三') else s
     if 'research-closure.css' not in s:
-        s=s.replace('</head>',f'<link rel="stylesheet" href="{prefix}/research-closure.css?v=1"></head>',1)
+        s=s.replace('</head>',f'<link rel="stylesheet" href="{prefix}/research-closure.css?v=2"></head>',1)
         s=s.replace('</body>',f'<script defer src="{prefix}/research-closure.js?v=1"></script></body>',1)
     path.write_text(s,encoding='utf-8')
 print(f'Integrated research into {len(pages)} task pages.')

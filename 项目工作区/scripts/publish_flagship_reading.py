@@ -1,4 +1,5 @@
 from evidence_guard import presentation_html
+from task3_flagship_figures import flagship_figures
 from pathlib import Path
 from bs4 import BeautifulSoup
 from html import escape
@@ -53,6 +54,9 @@ for node in list(article.children):
   chapters.append(current)
  if current is not None and node is not current:
   current.append(node.extract())
+for chapter,figure in zip(chapters,flagship_figures(delivery)):
+ chapter.h2.insert_after(BeautifulSoup(figure,'html.parser'))
+s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/research-closure.css?v=2'))
 for paragraph in article.select('p'):
  strong=paragraph.find('strong',recursive=False)
  if strong and paragraph.contents[0] is strong:
