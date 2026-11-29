@@ -603,7 +603,7 @@ def make_report():
 
 def poster_us_comparison(c, x, y, width):
     years, counts, totals, shares = us_medal_series()
-    left, right = x+47, x+width-48
+    left, right = x+59, x+width-59
     for index,(label,values,color) in enumerate((
         ('获奖运动员记录（条）',counts,P['teal']),
         ('占当届全部获奖记录的份额',shares,P['red']),
@@ -624,8 +624,11 @@ def poster_us_comparison(c, x, y, width):
     c.setFillColor(P['grey'])
     c.drawCentredString(left,y-263,f'里约 {years[0]}')
     c.drawCentredString(right,y-263,f'东京 {years[1]}')
-    below = wrap(c,f'全场获奖记录  {totals[0]:,} → {totals[1]:,} 条',x,y-310,width,22,29,P['red'],'CNB')
-    below = wrap(c,'全场获奖记录增长更快，美国所占份额因此下降。',x,below-8,width,16,23)
+    c.setFont('CNB',17)
+    c.setFillColor(P['red'])
+    c.drawCentredString(left,y-289,f'全场 {totals[0]:,} 条')
+    c.drawCentredString(right,y-289,f'全场 {totals[1]:,} 条')
+    below = wrap(c,'全场获奖记录增长更快，美国所占份额因此下降。',x,y-331,width,16,23)
     return wrap(c,'口径｜2016 与 2020，两届均按获奖运动员记录行。排除 1906。',x,below-12,width,13,18,P['grey'])
 
 
@@ -753,6 +756,14 @@ def poster_women(c,x,y,width,rows,paris):
             poster_trend_line(c,left,bottom,plot_width,222,60,values[:-1],color,dash,marker)
             values = values[-1:]
         poster_trend_line(c,left,bottom,plot_width,222,60,values,color,dash,marker,marker_offset=offset)
+    paris_x = left+plot_width
+    paris_y = bottom+222*float(rows[-1]['women_only_event_share'])/.60
+    c.setStrokeColor(colors[-1])
+    c.setLineWidth(1)
+    c.line(paris_x-4,paris_y-4,paris_x-17,paris_y-33)
+    c.setFont('CNB',14)
+    c.setFillColor(P['ink'])
+    c.drawRightString(paris_x-21,paris_y-35,'2024 官方小项表')
     return wrap(c,'口径｜参赛和获奖按运动员记录行。小项历史用 Event 代理，2020 留空，巴黎用官方结构表。排除 1906。',x,bottom-57,width,13,18,P['grey'])
 
 
