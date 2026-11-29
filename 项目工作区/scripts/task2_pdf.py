@@ -1,9 +1,6 @@
 from publish_task2_additional_figures import CASES
 import csv
 import json
-import subprocess
-import sys
-from tempfile import TemporaryDirectory
 from pathlib import Path
 from PIL import Image, ImageChops
 from reportlab.pdfgen import canvas
@@ -627,20 +624,117 @@ def poster_us_comparison(c, x, y, width):
     c.setFillColor(P['grey'])
     c.drawCentredString(left,y-263,f'里约 {years[0]}')
     c.drawCentredString(right,y-263,f'东京 {years[1]}')
-    caption = '图注｜仅 2016 与 2020 两届，排除 1906。按获奖运动员记录行统计。'
-    below = wrap(c,caption,x,y-295,width,11.5,15,P['grey'])
-    explanation = f'美国获奖记录增加，但全场记录从 {totals[0]:,} 增至 {totals[1]:,} 条，增长更快。'
-    return wrap(c,explanation,x,below-15,width,16,24)
+    below = wrap(c,f'全场获奖记录  {totals[0]:,} → {totals[1]:,} 条',x,y-310,width,22,29,P['red'],'CNB')
+    below = wrap(c,'全场获奖记录增长更快，美国所占份额因此下降。',x,below-8,width,16,23)
+    return wrap(c,'口径｜2016 与 2020，两届均按获奖运动员记录行。排除 1906。',x,below-12,width,13,18,P['grey'])
+
+
+def poster_rows(name):
+    with (TASK/'02_数据表'/name).open(encoding='utf-8-sig',newline='') as source:
+        return list(csv.DictReader(source))
+
+
+def poster_trend_axes(c,x,y,width,height,max_value,ticks):
+    left = x+52
+    plot_width = width-68
+    c.setFont('CN',14)
+    c.setStrokeColor(P['line'])
+    c.setFillColor(P['grey'])
+    c.setLineWidth(.8)
+    for tick in ticks:
+        py = y+height*tick/max_value
+        c.line(left,py,left+plot_width,py)
+        c.drawRightString(left-9,py-4,f'{tick}%')
+    for year in (1896,1948,1984,2024):
+        px = left+plot_width*(year-1896)/128
+        c.drawCentredString(px,y-24,str(year))
+    return left,plot_width
+
+
+def poster_trend_line(c,left,y,width,height,max_value,pairs,color):
+    c.setStrokeColor(color)
+    c.setFillColor(color)
+    c.setLineWidth(2.6)
+    points = [(left+width*(year-1896)/128,y+height*value/max_value) for year,value in pairs]
+    path = c.beginPath()
+    path.moveTo(*points[0])
+    for point in points[1:]:
+        path.lineTo(*point)
+    if len(points)>1:
+        c.drawPath(path)
+    c.circle(*points[-1],4,stroke=0,fill=1)
+
+
+def poster_medal_share(c,x,y,width,rows):
+    shares = {int(row['Year']):100*float(row['top5_share']) for row in rows}
+    wrap(c,'同届获奖记录中，前五代表团的份额',x,y,width,16,21,P['grey'])
+    bottom = y-267
+    left,plot_width = poster_trend_axes(c,x,bottom,width,226,100,(0,25,50,75,100))
+    poster_trend_line(c,left,bottom,plot_width,226,100,list(shares.items()),P['teal'])
+    for year in (2016,2024):
+        c.setFillColor(P['red'])
+        c.circle(left+plot_width*(year-1896)/128,bottom+226*shares[year]/100,4,stroke=0,fill=1)
+    below = wrap(c,f'近届回升  2016—2024  {shares[2016]:.1f}% → {shares[2024]:.1f}%',x,y-338,width,22,29,P['red'],'CNB')
+    below = wrap(c,'百年首尾份额下降，近届走势出现回升。',x,below-8,width,16,23)
+    return wrap(c,'口径｜获奖运动员记录行，同届全部获奖行为分母。排除 1906。',x,below-12,width,13,18,P['grey'])
+
+
+def poster_women(c,x,y,width,rows,paris):
+    fields = ('participation_share','medal_share','women_only_event_share')
+    colors = (P['teal'],P['red'],CHAPTER_COLORS['B'])
+    totals = (int(paris['participation_records']),int(paris['medal_records']),int(float(rows[-1]['event_units'])))
+    for index,(label,field,color,total) in enumerate(zip(
+            ('女性参赛记录','女性获奖记录','女子专属小项'),fields,colors,totals)):
+        share = float(rows[-1][field])
+        px = x+index*width/3
+        wrap(c,f'{share:.1%}',px,y,width/3,29,34,color,'CNB')
+        wrap(c,label,px,y-28,width/3,15,19)
+        wrap(c,f'{round(share*total):,} / {total:,}',px,y-52,width/3,15,19,P['grey'])
+    bottom = y-325
+    left,plot_width = poster_trend_axes(c,x,bottom,width,222,60,(0,20,40,60))
+    for field,color in zip(fields,colors):
+        values = [(int(row[""]),100*float(row[field])) for row in rows if row[field]]
+        if field == 'women_only_event_share':
+            poster_trend_line(c,left,bottom,plot_width,222,60,values[:-1],color)
+            values = values[-1:]
+        poster_trend_line(c,left,bottom,plot_width,222,60,values,color)
+    return wrap(c,'口径｜参赛和获奖按运动员记录行。小项历史用 Event 代理，2020 留空，巴黎用官方结构表。排除 1906。',x,bottom-57,width,13,18,P['grey'])
+
+
+def poster_sport_turnover(c,x,y,width):
+    rows = {int(row['Year']):row for row in poster_rows('D_项目新增退出重返.csv')}
+    before,after = rows[1900],rows[1904]
+    opening = sum(int(before[key]) for key in ('新增','重返','连续保留'))
+    entered,returned,exited = int(after['新增']),int(after['重返']),int(before['本届后退出'])
+    closing = sum(int(after[key]) for key in ('新增','重返','连续保留'))
+    assert closing == opening+entered+returned-exited
+    bars = ((0,opening,str(opening),'1900',CHAPTER_COLORS['D']),
+            (opening,opening+entered,f'+{entered}','首次出现',P['gold']),
+            (opening+entered,opening+entered+returned,f'+{returned}','重返',P['teal']),
+            (opening+entered+returned,closing,f'−{exited}','未再出现',P['red']),
+            (0,closing,str(closing),'1904',CHAPTER_COLORS['D']))
+    bottom,scale,step = y-292,8.6,width/len(bars)
+    c.setStrokeColor(P['line'])
+    c.line(x,bottom,x+width,bottom)
+    for index,(a,b,value,label,color) in enumerate(bars):
+        center = x+step*(index+.5)
+        bar_width = step*.57
+        c.setFillColor(color)
+        c.rect(center-bar_width/2,bottom+min(a,b)*scale,bar_width,abs(b-a)*scale,fill=1,stroke=0)
+        if index<len(bars)-1:
+            c.setStrokeColor(P['grey'])
+            c.setLineWidth(1)
+            c.line(center+bar_width/2,bottom+b*scale,center+step-bar_width/2,bottom+b*scale)
+        c.setFont('FormulaB',23)
+        c.drawCentredString(center,bottom+max(a,b)*scale+11,value)
+        c.setFont('CN',16)
+        c.setFillColor(P['ink'])
+        c.drawCentredString(center,bottom-30,label)
+    below = wrap(c,f'净减 {opening-closing} 类  ·  共更替 {entered+returned+exited} 类',x,bottom-77,width,24,30,CHAPTER_COLORS['D'],'CNB')
+    return wrap(c,'口径｜1900 与 1904；按赛题数据中有参赛记录的归一运动大类，排除 1906。',x,below-10,width,13,18,P['grey'])
 
 
 def make_poster():
-    with TemporaryDirectory() as directory:
-        subprocess.run([sys.executable, str(Path(__file__).with_name('publish_task2_core_figures.py')),
-                        '--poster-assets', directory], check=True)
-        draw_poster(Path(directory))
-
-
-def draw_poster(print_figures):
     w,h = portrait(A2)
     c = canvas.Canvas(str(POSTER), pagesize=(w,h), pageCompression=1)
     c.setTitle('百年圣火｜百年奥运全景 A2 海报')
@@ -657,16 +751,16 @@ def draw_poster(print_figures):
     c.drawRightString(w-left,h-87,'1896—2024  /  夏季奥运会')
     wrap(c,'百年圣火',left,h-177,w-2*left,81,88,P['ink'],'CNB')
     wrap(c,'规模扩张之后，荣誉与机会如何分布？',left,h-228,w-2*left,29,38,P['teal'])
+    editions = poster_rows('A_逐届规模与集中度.csv')
+    headline = f'前五份额 {float(editions[0]["top5_share"]):.1%} → {float(editions[-1]["top5_share"]):.1%}'
     cards = (
-        ('A','奖牌格局','前五份额 83.9% → 41.8%','A_规模扩张与奖牌集中度.png',
-         '奖牌记录总量大增，前五份额长期下降。2016 至 2024 年，获奖队伍变多，前五份额却由 39.3% 回升至 41.8%。'),
-        ('B','代表团兴衰','美国记录数上升，份额下降',None,None),
-        ('C','女性参与','巴黎 2024：49.1%','C_女性三层平权曲线.png',
-         '女性参赛记录占 49.1%，获奖记录占 50.3%，女子专属小项占 45.9%。三个分母对应参与、获奖和赛程。'),
-        ('D','项目演化','净减 2 类，更替 14 类','D_项目新增退出重返流向.png',
-         '1900 到 1904 年，归一运动大类从 20 降至 18。4 类首次出现、2 类重返、8 类在后一届没有记录。'),
+        ('A','奖牌格局',headline,lambda x,y: poster_medal_share(c,x,y,column,editions)),
+        ('B','代表团兴衰','美国记录数上升，份额下降',lambda x,y: poster_us_comparison(c,x,y,column)),
+        ('C','女性参与','巴黎 2024 的三种比例',lambda x,y: poster_women(
+            c,x,y,column,poster_rows('C_女性参与获奖与小项.csv'),editions[-1])),
+        ('D','项目演化','1900—1904 年的运动更替',lambda x,y: poster_sport_turnover(c,x,y,column)),
     )
-    for i,(code,title,number,name,description) in enumerate(cards):
+    for i,(code,title,number,draw) in enumerate(cards):
         x = left+(i%2)*(column+gutter)
         y = h-292-(i//2)*605
         color = CHAPTER_COLORS[code]
@@ -675,12 +769,7 @@ def draw_poster(print_figures):
         c.line(x,y,x+column,y)
         wrap(c,f'{code}  {title}',x,y-32,column,17,23,color,'CNB')
         wrap(c,number,x,y-81,column,31,38,P['ink'],'CNB')
-        if code == 'B':
-            y = poster_us_comparison(c,x,y-139,column)
-        else:
-            y = report_figure(c,name,x,y-465,column,333,align_top=True,source=print_figures,caption_size=11.5)
-            y = wrap(c,description,x,y-15,column,16,24)
-        assert y >= (h-292-605-570 if i >= 2 else h-292-570)
+        assert draw(x,y-139) >= y-570, code
     c.setStrokeColor(P['line'])
     c.line(left,118,w-left,118)
     wrap(c,'数据来源｜任务一归一数据、任务二逐届复核表及巴黎 2024 官方小项补充表',left,87,w-2*left,13,18,P['grey'])
