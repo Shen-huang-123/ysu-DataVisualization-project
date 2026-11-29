@@ -1,6 +1,7 @@
 from publish_task2_additional_figures import CASES
 import csv
 import json
+from io import BytesIO
 from pathlib import Path
 from PIL import Image, ImageChops
 from reportlab.pdfgen import canvas
@@ -18,6 +19,7 @@ OUT=TASK/'01_报告与说明'
 OUT.mkdir(parents=True,exist_ok=True)
 REPORT=OUT/'任务二_百年奥运全景_正式报告.pdf'
 POSTER=OUT/'任务二_百年奥运全景_A2海报.pdf'
+ATLAS=OUT/'任务二_百年奥运全景_图集附页.pdf'
 
 pdfmetrics.registerFont(TTFont('CN',r'C:\Windows\Fonts\simhei.ttf'))
 pdfmetrics.registerFont(TTFont('CNB',r'C:\Windows\Fonts\simhei.ttf'))
@@ -852,9 +854,81 @@ def make_poster():
     wrap(c,'晓组织 · 燕山大学｜张子涵 60% · 陈旭 40%',left,56,w-2*left,15,21,P['ink'],'CNB')
     c.save()
 
+
+def make_figure_atlas():
+    import pymupdf
+
+    chrome = BytesIO()
+    w,h = portrait(A4)
+    frame = canvas.Canvas(chrome,pagesize=(w,h),pageCompression=1)
+    groups = (
+        ('封面总览',(1,)),
+        ('A 奖牌格局',range(3,9)),
+        ('B 代表团兴衰',range(9,16)),
+        ('C 女性参与',range(16,21)),
+        ('D 项目演化',range(21,26)),
+        ('结论总览',(26,)),
+    )
+    with pymupdf.open(REPORT) as report:
+        clips, links = [], []
+        outline = [[1,'图集目录',1]]
+        bg(frame,w,h)
+        header(frame,w,h,'任务二 · 报告附页','百年奥运全景 · 图集目录')
+        wrap(frame,'点击任一图名跳转。每页底部标出原报告页码，点击「返回目录」可继续浏览。',40,h-126,w-80,11,18,P['grey'])
+        for column, sections in enumerate((groups[:3],groups[3:])):
+            x = 40+column*(w-72)/2
+            y = h-172
+            for label,pages in sections:
+                accent = CHAPTER_COLORS.get(label[0],P['teal'])
+                start = 2+len(clips)
+                outline.append([1,label,start])
+                y = wrap(frame,label,x,y,240,14,25,accent,'CNB')
+                for offset,number in enumerate(pages):
+                    original = report[number-1]
+                    if number in (1,9):
+                        last_caption = original.search_for('图注｜')[-1]
+                        bottom = next(block[3] for block in original.get_text('blocks')
+                                      if block[1] <= last_caption.y0 < block[3])+8
+                    else:
+                        stop = '综合解读' if number==26 else '图表解读'
+                        marker, = original.search_for(stop)
+                        bottom = marker.y0-3
+                    title = ('参赛规模与获奖分布' if number in (1,26) else
+                             original.get_text(clip=pymupdf.Rect(35,48,w-30,90)).strip())
+                    assert title, number
+                    before = y
+                    y = wrap(frame,f'{number:02d}  {title}',x,y,240,10,14,P['ink'])-8
+                    links.append((pymupdf.Rect(x-2,h-before-11,x+240,h-y-11),start+offset-1))
+                    clips.append((number,pymupdf.Rect(0,24,w,bottom)))
+                y-=16
+        frame.showPage()
+        for number,clip in clips:
+            height = clip.height+76
+            frame.setPageSize((w,height))
+            bg(frame,w,height)
+            frame.setStrokeColor(P['line'])
+            frame.line(40,47,w-40,47)
+            wrap(frame,f'图集附页  /  正式报告第 {number:02d} 页',40,29,w-80,10,14,P['grey'])
+            wrap(frame,'返回目录',w-92,29,60,10,14,P['teal'],'CNB')
+            frame.showPage()
+        frame.save()
+        with pymupdf.open(stream=chrome.getvalue(),filetype='pdf') as atlas:
+            atlas.set_metadata({'title':'百年奥运全景 · 图集附页','author':'晓组织｜燕山大学'})
+            atlas.set_toc(outline)
+            for rect,target in links:
+                atlas[0].insert_link({'kind':pymupdf.LINK_GOTO,'from':rect,'page':target})
+            for index,(number,clip) in enumerate(clips,1):
+                page = atlas[index]
+                page.show_pdf_page(pymupdf.Rect(0,20,w,20+clip.height),report,number-1,clip=clip)
+                page.insert_link({'kind':pymupdf.LINK_GOTO,'from':pymupdf.Rect(
+                    w-96,page.rect.height-42,w-43,page.rect.height-19),'page':0})
+            atlas.save(ATLAS,garbage=4,deflate=True)
+
 if __name__ == "__main__":
     make_report()
     sync_report_reading()
+    make_figure_atlas()
     make_poster()
     print(REPORT)
     print(POSTER)
+    print(ATLAS)
