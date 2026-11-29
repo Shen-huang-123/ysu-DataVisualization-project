@@ -798,7 +798,7 @@ def poster_sport_turnover(c,x,y,width):
         c.setFont('CN',16)
         c.setFillColor(P['ink'])
         c.drawCentredString(center,bottom-30,label)
-    below = wrap(c,'更替数为首次出现、重返和未再出现三项相加。',x,bottom-77,width,16,23)
+    below = wrap(c,f'{exited} 类在 1904 年没有参赛记录。',x,bottom-77,width,16,23)
     return wrap(c,'口径｜1900 与 1904；按赛题数据中有参赛记录的归一运动大类，排除 1906。',x,below-10,width,13,18,P['grey'])
 
 
@@ -820,7 +820,8 @@ def make_poster():
     wrap(c,'百年圣火',left,h-177,w-2*left,81,88,P['ink'],'CNB')
     wrap(c,'规模扩张之后，荣誉与机会如何分布？',left,h-228,w-2*left,29,38,P['teal'])
     editions = poster_rows('A_逐届规模与集中度.csv')
-    headline = f'前五份额 {float(editions[0]["top5_share"]):.1%} → {float(editions[-1]["top5_share"]):.1%}'
+    first_share,last_share = (f'{float(row["top5_share"]):.1%}' for row in (editions[0],editions[-1]))
+    headline = f'前五份额 {first_share} → {last_share}'
     cards = (
         ('A','奖牌格局',headline,lambda x,y: poster_medal_share(c,x,y,column,editions)),
         ('B','代表团兴衰','美国获奖记录增加，同届份额下降',lambda x,y: poster_us_comparison(c,x,y,column)),
@@ -837,6 +838,13 @@ def make_poster():
         c.line(x,y,x+column,y)
         wrap(c,f'{code}  {title}',x,y-32,column,17,23,color,'CNB')
         wrap(c,number,x,y-81,column,31,38,P['ink'],'CNB')
+        if code == 'A':
+            c.setFont('CN',17)
+            c.setFillColor(P['grey'])
+            for prefix,value,row in (('前五份额 ',first_share,editions[0]),
+                                     (f'前五份额 {first_share} → ',last_share,editions[-1])):
+                centered = stringWidth(prefix,'CNB',31)+stringWidth(value,'CNB',31)/2
+                c.drawCentredString(x+centered,y-107,row['Year'])
         assert draw(x,y-139) >= y-570, code
     c.setStrokeColor(P['line'])
     c.line(left,118,w-left,118)
