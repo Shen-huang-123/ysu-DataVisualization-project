@@ -349,9 +349,10 @@ def make_report():
       ('C 代表团结构','同队女性参赛和获奖占比的差','C_2024代表团女性结构差.png','选择参赛记录最多的十五队，分别计算各队女性参赛占比与获奖占比。右侧标出差值绝对值最大的三队。','差值单位为百分点，基于记录行。'),
       ('D 项目演化','奥运项目表在扩容，也在持续退出与重返','D_项目新增退出重返流向.png','项目体系并非机械累加。早期更替频繁，随着制度成熟，连续保留成为主流；但近年仍可观察到新增、退出与重返。艺术比赛等历史项目消失，城市文化与青年项目进入。项目表是传统、全球普及度、性别平衡和青年吸引力之间的动态配置。','按归一体育大类识别首次出现、上届缺席后的重返及下届缺席。'),
       ('D 小项数量','从43到329：扩容主线中的口径控制','D_小项增长与项目更替.png','可比口径下，小项数从1896年的约43个增至1920年的158个、1984年的221个、2000年的300个，2024年达到官方329个。2020年留空是主动控制：原始Event已泛化，直接计数会制造虚假断崖。宁可披露不可比，也不把错误精确包装成趋势。','1896至2016按清洗后Event唯一值；2020不计；2024采用官方329项表。')]
+    case_labels = dict(zip('ABCD', ('两届集中度','美国份额变化','女性运动贡献','早期运动更替')))
     for code,title,img,scope,observation,reading,limit in CASES:
         last = max(i for i,item in enumerate(pages) if item[0].startswith(code+' '))
-        pages.insert(last+1,(code+' 补充核心图',title,img,observation,scope))
+        pages.insert(last+1,(code+' '+case_labels[code],title,img,observation,scope))
         FIGURE_SCOPE[img] = scope
         FIGURE_INTERPRETATION[img] = (reading,limit)
     mix_figure = '../12_固定运动构成/固定运动构成与奖牌集中度.png'
@@ -368,9 +369,10 @@ def make_report():
     import publish_task2_evidence_charts as evidence
     evidence.draw(write_assets=False)
     extended = []
+    topic_labels = iter(('获奖记录密度','获奖覆盖','东亚代表团','主场匹配对照','女子小项','代表团分母','早期运动','现代运动'))
     for code,filename,title,scope,reading,source in evidence.cases:
         FIGURE_SCOPE[filename] = scope
-        extended.append((code+' 扩展核心图',title,filename,reading,
+        extended.append((code+' '+next(topic_labels),title,filename,reading,
                          '复核数据：'+Path(source).name))
     for code in 'ABCD':
         last = max(i for i,item in enumerate(pages) if item[0].startswith(code+' '))
