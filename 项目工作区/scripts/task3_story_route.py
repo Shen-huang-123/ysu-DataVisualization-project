@@ -62,7 +62,7 @@ def route_section():
         body.append(f'<div><h3>{escape(title)}</h3><ol>{items}</ol><p class="ten-topic-summary"><strong>本段小结</strong> {escape(summary)}</p></div>')
     return ('<section class="research-closure ten-topic-route" id="ten-topic-route" aria-labelledby="ten-topic-route-title">'
             '<h2 id="ten-topic-route-title">沿十个专题读懂奖牌与优势</h2>'
-            '<p class="rc-lead">先校准奖牌的统计单位，再看谁有机会参赛和获奖，最后追问优势能否延续。</p>'
+            '<p class="rc-lead">先校准奖牌的统计单位，再看谁有机会参赛和获奖，最后追问优势能否延续。 <a href="../十专题深度核验.html#evidence-index">查阅证据索引</a></p>'
             f'<div class="ten-topic-groups">{"".join(body)}</div></section>')
 
 
@@ -140,6 +140,9 @@ def publish_topic_scopes(task):
             return Path(os.path.relpath(task/target,page.parent)).as_posix()
         text=page.read_text(encoding='utf-8')
         text=re.sub(re.escape(start)+r'.*?'+re.escape(end)+r'\n?', '',text,flags=re.S)
+        if code not in FLAGSHIPS and 'id="topic-main-chart"' not in text:
+            text,count=re.subn(r'<section class="viz"', '<section id="topic-main-chart" class="viz"', text, count=1)
+            assert count, page
         marker='<!-- DEPTH_EXTENSION_START -->'
         if marker not in text:
             marker='</body>'
@@ -152,7 +155,7 @@ def publish_topic_scopes(task):
         text=text.replace(marker,block+marker,1)
         stylesheet=relative('../共享组件/research-closure.css')
         text=re.sub(r'<link[^>]*href=["\x27][^"\x27]*research-closure\.css[^"\x27]*["\x27][^>]*>', '',text)
-        text=text.replace('</head>',f'<link rel="stylesheet" href="{stylesheet}?v=10"></head>',1)
+        text=text.replace('</head>',f'<link rel="stylesheet" href="{stylesheet}?v=11"></head>',1)
         page.write_text(text,encoding='utf-8')
 
 
@@ -183,9 +186,36 @@ def publish_review_route(task=TASK):
         assert match,code
         close=text.index('</section>',match.end())
         text=text[:close]+nav+text[close:]
-    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=10',text)
+    begin,end='<!-- EVIDENCE_INDEX_START -->','<!-- EVIDENCE_INDEX_END -->'
+    text=re.sub(re.escape(begin)+r'.*?'+re.escape(end),'',text,flags=re.S)
+    topics={item['code']:item for item in json.loads((task/'十专题深度核验.json').read_text(encoding='utf8'))}
+    entries=[]
+    for code,name,_ in STOPS:
+        topic=topics[code]
+        chart={
+            'S1': '三篇旗舰专题_研究闭环.html#host-sensitivity-figure',
+            'S2': '三篇旗舰专题_研究闭环.html#s2-medal-ranks',
+            'S7': '三篇旗舰专题_研究闭环.html#dynasty-intervals',
+        }.get(code, topic['source']+'#topic-main-chart')
+        data=READING[code][3]
+        if code in FLAGSHIPS:
+            _,anchor=FLAGSHIPS[code]
+            proof=f' · <a href="三篇旗舰专题_研究闭环.html#{anchor}">直接看结果表</a>'
+        else:
+            proof=''
+        entries.append(f'<li><h3><a href="#{code}">{code} {escape(name)}</a></h3>'
+                       f'<p>{escape(topic["counterexample"])}</p>'
+                       f'<p><strong>边界</strong> {escape(topic["boundary"])}</p>'
+                       f'<p><a href="{escape(chart)}">查看主图</a> · <a href="{escape(data)}" download>下载复核数据</a>{proof}</p></li>')
+    index=(f'{begin}<details id="evidence-index" class="evidence-index" open><summary>十专题证据索引</summary>'
+           f'<p>按问题跳查：<a href="#S1">固定参照后换口径</a> · <a href="#S2">换计数后看排名</a> · <a href="#S7">换来源后看区间</a></p>'
+           f'<ol>{"".join(entries)}</ol></details>{end}')
+    first=re.search(r'<section\b[^>]*\bid=["\x27]'+STOPS[0][0]+r'["\x27][^>]*>',text)
+    assert first
+    text=text[:first.start()]+index+text[first.start():]
+    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=11',text)
     if not count:
-        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=10"></head>',1)
+        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=11"></head>',1)
     path.write_text(text,encoding='utf-8')
     publish_chart_guides(task)
     publish_topic_scopes(task)

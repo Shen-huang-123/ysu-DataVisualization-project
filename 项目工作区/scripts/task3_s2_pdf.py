@@ -1,4 +1,5 @@
 import pandas as pd
+from task2_localization import NOC_ZH
 from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4, portrait
@@ -28,6 +29,30 @@ def header(c,w,h,kicker,title,page):
     c.setFont('CN',8); c.setFillColor(P['grey']); c.drawRightString(w-40,24,f'{page:02d}  /  S2 口径的魔力')
 def image_fit(c,path,x,y,w,h):
     im=ImageReader(str(path)); iw,ih=im.getSize(); s=min(w/iw,h/ih); nw,nh=iw*s,ih*s; c.drawImage(im,x+(w-nw)/2,y+(h-nh)/2,nw,nh,mask='auto')
+def rank_paths(c, width):
+    ranks = pd.read_csv(TASK/'02_数据表/S2_2024双口径完整排名.csv')
+    ranks = ranks.sort_values('official_rank').head(15)
+    left, right = 155, width-155
+    y = lambda rank: 678 - 20*(rank-1)
+    c.setFont('CNB', 12)
+    c.setFillColor(P['ink'])
+    c.drawRightString(left-14, 710, '官方小项口径')
+    c.drawString(right+14, 710, '运动员记录行口径')
+    items = sorted(ranks.itertuples(), key=lambda row: row.NOC == 'ESP')
+    for row in items:
+        highlight = row.NOC == 'ESP'
+        c.setStrokeColor(P['red'] if highlight else P['grey'])
+        c.setLineWidth(2 if highlight else .65)
+        c.line(left, y(row.official_rank), right, y(row.row_rank))
+    for row in items:
+        name = NOC_ZH[row.NOC]
+        c.setFont('CNB' if row.NOC == 'ESP' else 'CN', 11)
+        c.setFillColor(P['red'] if row.NOC == 'ESP' else P['ink'])
+        c.drawRightString(left-12, y(row.official_rank)-4, f'{row.official_rank:2}  {name}')
+        c.drawString(right+12, y(row.row_rank)-4, f'{name}  {row.row_rank}')
+        c.circle(left, y(row.official_rank), 2, stroke=0, fill=1)
+        c.circle(right, y(row.row_rank), 2, stroke=0, fill=1)
+
 def note(c,w,text): c.setStrokeColor(P['line']); c.line(40,48,w-40,48); wrap(c,text,40,37,w-80,7.2,9,P['grey'])
 
 w,h=portrait(A4); c=canvas.Canvas(str(OUT),pagesize=(w,h),pageCompression=1); c.setTitle('S2 口径的魔力'); c.setAuthor('晓组织｜燕山大学')
@@ -52,7 +77,17 @@ pages=[
 ('项目结构','相同金牌数背后，是不同的获奖者结构','S2_代表团金牌记录项目结构.png','荷兰的曲棍球和赛艇、西班牙的足球和水球、法国的柔道与团队球类、美国的田径游泳与篮球，共同解释了行口径中的放大。行口径偏爱的不是某个国家，而是多人夺冠结构。','数字为体育大类运动员金牌记录数，不是官方金牌数。1906不涉及本专题。')]
 p=3
 for kicker,title,img,body,foot in pages:
-    bg(c,w,h); header(c,w,h,kicker,title,p); image_fit(c,FIG/img,40,270,w-80,430); wrap(c,body,40,230,w-80,10.2,17); note(c,w,foot); c.showPage(); p+=1
+    bg(c,w,h); header(c,w,h,kicker,title,p)
+    if p == 3:
+        rank_paths(c, w)
+    else:
+        image_fit(c,FIG/img,40,270,w-80,430)
+    y = wrap(c,body,40,230,w-80,10.2,17)
+    if p == 3:
+        wrap(c,foot,40,y-10,w-80,9.5,15,P['grey'])
+    else:
+        note(c,w,foot)
+    c.showPage(); p+=1
 bg(c,w,h); header(c,w,h,'三种口径','从二选一到三种可解释口径',p)
 image_fit(c,FIG/'S2_三口径排名路径.png',40,275,w-80,425)
 wrap(c,'官方小项口径让每个竞赛单元计1枚；团队内均分口径把同一NOC–Event–Medal组的1枚奖牌平均分给该组运动员；运动员行口径让每名获奖者各计1次。均分口径既保留运动员贡献，也避免团队人数机械放大奖牌。',40,230,w-80,10.2,17)

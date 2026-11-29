@@ -86,3 +86,11 @@ body .topic-publication-scope a {
 
 body .topic-publication-scope,
 body .topic-publication-scope :is(p, strong, a) { transition: none; }
+
+.evidence-index { margin-block: 2rem; padding-block: 1rem; border-block: 1px solid var(--review-line,#89999c55); }
+.evidence-index summary { cursor: pointer; font-size: 1.25rem; font-weight: 700; }
+.evidence-index ol { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem 2rem; padding-inline-start: 1.5rem; }
+.evidence-index li { border-block-start: 1px solid var(--review-line,#89999c55); padding-block-start: .65rem; }
+.evidence-index :is(h3,p) { margin: .35rem 0; }
+#evidence-index, #topic-main-chart, #host-sensitivity-figure, #s2-medal-ranks, #dynasty-intervals { scroll-margin-top: 7rem; }
+@media(max-width:700px) { .evidence-index ol { grid-template-columns: minmax(0,1fr); } }

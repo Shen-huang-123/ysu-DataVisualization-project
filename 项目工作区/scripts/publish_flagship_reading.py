@@ -4,6 +4,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 from html import escape
 import os,re
+import csv
 ROOT=Path(__file__).resolve().parents[2];delivery=ROOT/'交付文件'
 folder=delivery/'任务三_专题深挖';source=folder/'三篇旗舰专题_研究闭环.md';out=source.with_suffix('.html')
 template=delivery/'任务二_百年全景/07_结论压力测试/结论压力测试_完整方法.html'
@@ -128,6 +129,30 @@ for a in s.select('#xz-nav .xz-links a'):
 for code in s.main.select('code'):
  if code.get_text().endswith('未决证据影响报告.md'):
   a=s.new_tag('a',href=code.get_text()[:-3]+'.html');a.string='阅读未决证据影响报告';code.replace_with(a)
+# Attach the source rows at the three evidence destinations.
+proofs = {
+ 'football-water-polo': ('S2_口径的魔力/02_数据表/S2_西班牙足球水球联合剔除.csv',
+                        (0, 1, 2), '西班牙的具体名次', ''),
+ 'brazil-fixed-controls': ('S1_东道主效应/01_来源与口径敏感性/巴西固定比较队三组核验.csv',
+                          (0, 1, 4, 5, 6, 7), '巴西三组比较及参照值',
+                          '差值统一用百分点。五队参照是同期份额变化；合成参照是主办届份额。'),
+ 'dynasty-same-size': ('S3_冠军的保质期/11_历史来源敏感性/固定队列三方案复算.csv',
+                       (0, 1, 2, 5, 6, 7), '固定 113 项与保留 50 项',
+                       '点估计及区间单位为百分点。95% 区间按小项成组计算。'),
+}
+for anchor, (path, cols, title, note) in proofs.items():
+ with (folder/path).open(encoding='utf-8-sig', newline='') as file:
+  headings, *records = csv.reader(file)
+ def cell(value):
+  return f'{float(value):.2f}' if re.fullmatch(r'-?\d+\.\d+',value) else escape(value or '—')
+ header=''.join(f'<th scope="col">{escape(headings[i])}</th>' for i in cols)
+ rows=''.join('<tr>'+''.join(f'<td>{cell(record[i])}</td>' for i in cols)+'</tr>' for record in records)
+ block=(f'<div class="supp-table" role="region" tabindex="0" aria-label="{title}">'
+        f'<table><caption>{title}</caption><thead><tr>{header}</tr></thead><tbody>{rows}</tbody></table></div>'
+        f'<p>{note} <a href="{path}" download>下载对应结果 CSV</a></p>')
+ heading=s.find(id=anchor)
+ heading.insert_after(BeautifulSoup(block,'html.parser'))
+ heading['style']='scroll-margin-top: 7rem'
 out.write_text(str(s),'utf8')
 for p in presentation_html(delivery):
  if p==out:continue
