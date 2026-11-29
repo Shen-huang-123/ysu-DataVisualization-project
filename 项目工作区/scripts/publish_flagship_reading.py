@@ -83,15 +83,40 @@ for paragraph in article.select('p'):
   paragraph.append(label);paragraph.append(body)
  elif paragraph.get_text().startswith('证据：'):
   paragraph['class']=['chapter-evidence']
-rail=s.new_tag('nav',attrs={'class':'flagship-chapters','aria-label':'三篇主论证'})
-for i,label in enumerate(['口径的魔力','主场效应','冠军延续'],1):
- a=s.new_tag('a',href=f'#chapter-{i}');a.string=label;rail.append(a)
-article.select_one('h1').find_next_sibling('p').insert_after(rail)
+rail=s.new_tag('nav',attrs={'class':'flagship-chapters','aria-label':'三篇旗舰专题'})
+topics=(
+ ('S2','口径的魔力','西班牙从第 15 到第 5'),
+ ('S1','东道主效应','巴西的两种比较方向相反'),
+ ('S7','冠军延续','排除后 50 项的区间跨零'),
+)
+for i,(code,label,finding) in enumerate(topics,1):
+ a=s.new_tag('a',href=f'#chapter-{i}')
+ a.append(BeautifulSoup(f'<span class="flagship-topic-code">{code}</span>'
+                        f'<strong>{label}</strong><span class="flagship-topic-finding">{finding}</span>',
+                        'html.parser'))
+ rail.append(a)
+hero=s.new_tag('header',attrs={'class':'flagship-hero'})
+article.insert(0,hero)
+for node in list(article.children):
+ if node is hero:continue
+ if node is chapters[0]:break
+ hero.append(node.extract())
+hero.h1.string='三篇旗舰专题'
+hero.select_one('.flagship-kicker').string='03 专题深挖 · 研究闭环'
+lead=hero.h1.find_next_sibling('p')
+lead['class']=['flagship-lead']
+source_routes=lead.find_next_sibling('p')
+if source_routes and source_routes.get_text().startswith('现场讲解可直接打开'):
+ source_routes.decompose()
+strap=s.new_tag('p',attrs={'class':'flagship-strap'})
+strap.string='让结论经过反例，再接受检验。'
+hero.h1.insert_after(strap)
+hero.append(rail)
 s.body['class']=s.body.get('class',[])+['flagship-reading']
-s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css?v=2'))
+s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css?v=3'))
 for a in s.select('#xz-nav .xz-links a'):
  a.attrs.pop('aria-current',None)
- if '任务三_专题深挖/统一中文入口/index.html' in a.get('href',''):a['aria-current']='page'
+ if a.get('href','').endswith('统一中文入口/index.html'):a['aria-current']='page'
 for code in s.main.select('code'):
  if code.get_text().endswith('未决证据影响报告.md'):
   a=s.new_tag('a',href=code.get_text()[:-3]+'.html');a.string='阅读未决证据影响报告';code.replace_with(a)
