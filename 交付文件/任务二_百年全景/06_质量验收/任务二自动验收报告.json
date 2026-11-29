@@ -356,12 +356,12 @@
     {
       "check": "Markdown链接:01_百年奥运全景分析.md",
       "passed": true,
-      "detail": "30个本地链接全部存在"
+      "detail": "34个本地链接全部存在"
     },
     {
       "check": "关键文件:01_百年奥运全景分析.html",
       "passed": true,
-      "detail": "33643 bytes"
+      "detail": "34354 bytes"
     },
     {
       "check": "关键文件:任务二_百年奥运全景_图集附页.pdf",

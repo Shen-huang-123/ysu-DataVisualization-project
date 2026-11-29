@@ -357,6 +357,26 @@ def draw_brazil_formula(c,w,y):
     return y-35
 
 
+ATLAS_GROUPS = (
+    ('封面总览',(1,)),
+    ('A 奖牌格局',range(3,9)),
+    ('B 代表团兴衰',range(9,16)),
+    ('C 女性参与',range(16,21)),
+    ('D 项目演化',range(21,26)),
+    ('结论总览',(26,)),
+)
+
+
+def atlas_chapter_links():
+    links = {}
+    start = 2  # The first atlas page is the index.
+    for label,pages in ATLAS_GROUPS:
+        if label[0] in CHAPTER_COLORS:
+            links[label[0]] = f'{ATLAS.name}#page={start}'
+        start += len(pages)
+    return links
+
+
 REPORT_ROUTE = (
     ('A','获奖队更多，前五份额也回升','从 2016 到 2024 的全场分布入手，再看哪些队贡献了份额变化。','A_覆盖与有效队数百年轨迹.png'),
     ('B','美国获奖记录增加，份额反而下降','把视角缩到一支队伍，核对两届的获奖行数和全场分母。','B_十二代表团兴衰曲线.png'),
@@ -376,6 +396,7 @@ REPORT_CONCLUSIONS = (
 
 def sync_report_reading():
     from html import escape
+    chapters = atlas_chapter_links()
     targets = {
         'A_规模扩张与奖牌集中度.png': 'concentration-periods',
         'A_覆盖与有效队数百年轨迹.png': '../11_四视角独立交付/四视角核心图复核.html#view-A',
@@ -400,31 +421,39 @@ def sync_report_reading():
             if start in source:
                 left,right = source.index(start),source.index(end)+len(end)+2
                 source = source[:left]+source[right:]
-            if suffix=='html':
-                items = ''.join(f'<li><a href="{targets[target]}">{code} · {escape(title)}</a>。{escape(description)}</li>'
-                                for code,title,description,target in entries)
-                block = f'<h3>{heading}</h3>\n<ol>{items}</ol>'
-            else:
-                block = '### '+heading+'\n\n'+'\n'.join(
-                    f'- [{code} · {title}]({targets[target] if targets[target].startswith("../") else "./01_百年奥运全景分析.html"+targets[target]})。{description}'
-                    for code,title,description,target in entries)
+            items = []
+            for code,title,description,target in entries:
+                href = targets[target]
+                extra = chapters[code] if heading=='讲解路线' else None
+                if suffix=='html':
+                    atlas_link = f' <a href="{extra}" aria-label="{code} 视角全部图表">看本章全部图</a>' if extra else ''
+                    items.append(f'<li><a href="{href}">{code} · {escape(title)}</a>。{escape(description)}{atlas_link}</li>')
+                else:
+                    if href.startswith('#'):
+                        href = './01_百年奥运全景分析.html'+href
+                    atlas_link = f' [看本章全部图]({extra})' if extra else ''
+                    items.append(f'- [{code} · {title}]({href})。{description}{atlas_link}')
+            block = f'<h3>{heading}</h3>\n<ol>{"".join(items)}</ol>' if suffix=='html' else (
+                '### '+heading+'\n\n'+'\n'.join(items))
             source = source.replace(anchor,f'{start}\n{block}\n{end}\n\n{anchor}',1)
         start,end = '<!-- latest-task2-editions:start -->','<!-- latest-task2-editions:end -->'
         if start in source:
             left,right = source.index(start),source.index(end)+len(end)+2
             source = source[:left]+source[right:]
         resources = (
-            ('正式报告 PDF',REPORT.name),
-            ('图集附页 PDF（全部 25 个含图页）',ATLAS.name),
-            ('A2 主海报',POSTER.name),
-            ('四视角图表复核','../11_四视角独立交付/四视角核心图复核.html'),
+            ('正式报告 PDF',REPORT.name,'评审通读。查看完整分析、统计口径与结论。'),
+            ('图集附页 PDF',ATLAS.name,'逐图复核。按 A–D 查找全部 25 个含图页。'),
+            ('A2 主海报',POSTER.name,'现场展示。单页呈现四个视角的重点发现。'),
+            ('四视角图表复核','../11_四视角独立交付/四视角核心图复核.html','查看交互、图表解读与复核数据。'),
         )
+        anchor = '<!-- report-navigation-讲解路线:start -->'
         if suffix=='html':
-            anchor = '<!-- report-navigation-讲解路线:start -->'
-            block = '<ul>'+''.join(f'<li><a href="{href}">{label}</a></li>' for label,href in resources)+'</ul>'
+            block = '<h2>提交导览</h2>\n<ul>'+''.join(
+                f'<li><a href="{href}">{label}</a> · {purpose}</li>' for label,href,purpose in resources
+            )+'</ul>'
         else:
-            anchor = '<!-- report-navigation-讲解路线:start -->'
-            block = '\n'.join(f'- [{label}]({href})' for label,href in resources)
+            block = '## 提交导览\n\n'+'\n'.join(
+                f'- [{label}]({href}) · {purpose}' for label,href,purpose in resources)
         source = source.replace(anchor,f'{start}\n{block}\n{end}\n\n{anchor}',1)
         start,end = '<!-- concentration-periods:start -->','<!-- concentration-periods:end -->'
         if start in source:
@@ -878,21 +907,13 @@ def make_figure_atlas():
     chrome = BytesIO()
     w,h = portrait(A4)
     frame = canvas.Canvas(chrome,pagesize=(w,h),pageCompression=1)
-    groups = (
-        ('封面总览',(1,)),
-        ('A 奖牌格局',range(3,9)),
-        ('B 代表团兴衰',range(9,16)),
-        ('C 女性参与',range(16,21)),
-        ('D 项目演化',range(21,26)),
-        ('结论总览',(26,)),
-    )
     with pymupdf.open(REPORT) as report:
         clips, links = [], []
         outline = [[1,'图集目录',1]]
         bg(frame,w,h)
         header(frame,w,h,'任务二 · 报告附页','百年奥运全景 · 图集目录')
         wrap(frame,'点击任一图名跳转。每页底部标出原报告页码，点击「返回目录」可继续浏览。',40,h-126,w-80,11,18,P['grey'])
-        for column, sections in enumerate((groups[:3],groups[3:])):
+        for column, sections in enumerate((ATLAS_GROUPS[:3],ATLAS_GROUPS[3:])):
             x = 40+column*(w-72)/2
             y = h-172
             for label,pages in sections:
