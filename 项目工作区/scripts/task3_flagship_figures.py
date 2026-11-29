@@ -1,6 +1,7 @@
 from html import escape
 
 import pandas as pd
+from task2_localization import NOC_ZH
 
 
 def signed(value):
@@ -65,3 +66,29 @@ def flagship_figures(delivery):
     dynasty = comparison_figure('代表团卫冕率 · 后期减前期（百分点）',dynasty_rows,-18,3,
                                '圆点为点估计，横线为按小项成组计算的 95% 区间。排除后的 50 项区间跨零；各项按历史同名小项代理跟踪。')
     return spain,brazil,dynasty
+
+
+def medal_rank_figure(delivery):
+    asset = 'S2_口径的魔力/02_数据表/S2_2024双口径完整排名.csv'
+    data = pd.read_csv(delivery/'任务三_专题深挖'/asset)
+    ranks = data.sort_values('official_rank').head(15)
+    last_rank = int(max(ranks.official_rank.max(),ranks.row_rank.max()))
+    left, right, lines = [], [], []
+    for row in ranks.itertuples():
+        name = escape(NOC_ZH[row.NOC])
+        official, athlete = int(row.official_rank), int(row.row_rank)
+        highlight = ' class="rank-spanish"' if row.NOC=='ESP' else ''
+        left.append(f'<span{highlight} style="grid-row:{official}">{official} {name}</span>')
+        right.append(f'<span{highlight} style="grid-row:{athlete}">{name} {athlete}</span>')
+        lines.append((row.NOC=='ESP',
+                      f'<line{highlight} x1="0" y1="{official-.5}" x2="100" y2="{athlete-.5}"/>'))
+    paths = ''.join(line for _,line in sorted(lines,key=lambda item:item[0]))
+    return (f'<figure id="s2-medal-ranks" class="rank-slope">'
+            '<figcaption>巴黎 2024 · 换统计单位，奖牌榜如何重排？</figcaption>'
+            '<div class="rank-head" aria-hidden="true"><span>官方小项口径</span><span>运动员记录行口径</span></div>'
+            f'<div class="rank-plot" style="--rank-count:{last_rank}">'
+            f'<div class="rank-labels" aria-label="官方小项口径名次">{"".join(left)}</div>'
+            f'<svg viewBox="0 0 100 {last_rank}" preserveAspectRatio="none" aria-hidden="true">{paths}</svg>'
+            f'<div class="rank-labels rank-right" aria-label="运动员记录行口径名次">{"".join(right)}</div></div>'
+            '<p>取官方榜前 15 个代表团，右侧标出同一批代表团的实际名次。两榜均按金、银、铜排序，排除个人中立运动员。仅巴黎 2024，1906 不在范围内。</p>'
+            f'<a href="{asset}">下载双口径完整排名 CSV</a></figure>')

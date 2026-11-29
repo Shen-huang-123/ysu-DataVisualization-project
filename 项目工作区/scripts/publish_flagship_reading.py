@@ -1,5 +1,5 @@
 from evidence_guard import presentation_html
-from task3_flagship_figures import flagship_figures
+from task3_flagship_figures import flagship_figures, medal_rank_figure
 from pathlib import Path
 from bs4 import BeautifulSoup
 from html import escape
@@ -32,6 +32,10 @@ while i<len(lines):
  image=re.fullmatch(r'!\[(.+)\]\((.+)\)',line)
  if image:
   alt,path=map(escape,image.groups())
+  if path.endswith('/S2_双口径排名重排.png'):
+   blocks.append(medal_rank_figure(delivery))
+   i+=1
+   continue
   blocks.append(f'<figure style="margin:1.5rem 0"><a href="{path}"><img src="{path}" alt="{alt}" style="display:block;max-width:100%;height:auto"></a><figcaption>{alt}</figcaption></figure>')
   i+=1
   continue
@@ -73,7 +77,7 @@ for i,label in enumerate(['口径的魔力','主场效应','冠军延续'],1):
  a=s.new_tag('a',href=f'#chapter-{i}');a.string=label;rail.append(a)
 article.select_one('h1').find_next_sibling('p').insert_after(rail)
 s.body['class']=s.body.get('class',[])+['flagship-reading']
-s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css'))
+s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css?v=2'))
 for a in s.select('#xz-nav .xz-links a'):
  a.attrs.pop('aria-current',None)
  if '任务三_专题深挖/统一中文入口/index.html' in a.get('href',''):a['aria-current']='page'
