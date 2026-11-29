@@ -86,6 +86,12 @@
   const team = get('history-team');
   team.replaceChildren(...codes.map(code => new Option(displayNoc(code), code)));
   const b = [chart('history-count-plot'), chart('history-share-plot')];
+  let eventIndex;
+  for (const plot of b) plot.on('click', 'markPoint', event => {
+    eventIndex = years.indexOf(Number(event.name));
+    renderB();
+    get('history-event').focus();
+  });
   function renderB() {
     const counts = years.map(year => byYear.get(year).teams.get(team.value) ?? null);
     const shares = counts.map((n,i) => n === null ? null : 100*n/byYear.get(years[i]).total);
@@ -96,12 +102,28 @@
     }
     b[0].setOption(option('获奖记录（条）',counts,colors[0],null,opposite));
     b[1].setOption(option('同届份额（%）',shares.map(n => n === null ? null : Number(n.toFixed(2))),colors[1],null,opposite));
-    get('history-opposite').textContent = opposite.length ? opposite.map(i =>
-      `${years[i-1]} → ${years[i]}：${counts[i-1]} → ${counts[i]} 条，${shares[i-1].toFixed(2)}% → ${shares[i].toFixed(2)}%`).join('；')
-      : '相邻两届均有参赛记录的区间里，两项指标没有出现反向变化。';
+    if (!opposite.includes(eventIndex)) eventIndex = undefined;
+    const list = get('history-opposite');
+    const detail = get('history-event');
+    list.replaceChildren(...opposite.map(i => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `${years[i-1]} → ${years[i]}：${counts[i-1]} → ${counts[i]} 条，${shares[i-1].toFixed(2)}% → ${shares[i].toFixed(2)}%`;
+      button.setAttribute('aria-pressed', String(i === eventIndex));
+      button.onclick = () => { eventIndex = i; renderB(); detail.focus(); };
+      return button;
+    }));
+    if (!opposite.length) list.textContent = '该队没有相邻届次的反向变化。';
+    detail.hidden = eventIndex === undefined;
+    if (!detail.hidden) {
+      detail.textContent = [eventIndex-1,eventIndex].map(i =>
+        `${years[i]} 年：${displayNoc(team.value)}获奖 ${counts[i]} 条 ÷ 全场 ${byYear.get(years[i]).total.toLocaleString('zh-CN')} 条 = ${shares[i].toFixed(2)}%`
+      ).join('；');
+    }
+
   }
   selectValue(team, params.get('history'));
-  team.addEventListener('change', renderB);
+  team.addEventListener('change', () => { eventIndex = undefined; renderB(); });
   renderB();
 
   const teams = new Map();

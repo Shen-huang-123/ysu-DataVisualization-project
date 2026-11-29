@@ -53,8 +53,9 @@ insert('review-b', '</section>', '''
 <section><h4>获奖运动员记录（条）</h4><div class="panorama-plot" id="history-count-plot" role="img" aria-label="代表团逐届获奖记录数"></div></section>
 <section><h4>占当届全部获奖记录的份额（%）</h4><div class="panorama-plot" id="history-share-plot" role="img" aria-label="代表团逐届获奖份额"></div></section>
 </div>
-<p>圆点标出两个指标反向变化的后一届。缺席留空，参赛零获奖保留为 0，历史代表团代码分别统计。</p>
-<p id="history-opposite" aria-live="polite"></p>
+<p>点击圆点或下方届次，核对两届的记录数、分母和份额。缺席留空，参赛零获奖保留为 0，历史代表团代码分别统计。</p>
+<div id="history-opposite" class="analysis-actions"></div>
+<p id="history-event" tabindex="-1" aria-live="polite" hidden></p>
 ''', text.index('id="team-share-case"'))
 insert('review-c', '</section>', '''
 <h4>代表团差值从哪些运动来？</h4>
@@ -76,5 +77,5 @@ insert('review-assets', '</head>', '''
 </style>
 <script defer src="../../任务四_开放创作/07_ECharts大屏/vendor/echarts.min.js"></script>
 ''')
-insert('review-script', '</body>', '<script defer src="panorama-guide.js?v=3"></script>')
+insert('review-script', '</body>', '<script defer src="panorama-guide.js?v=4"></script>')
 page.write_text(text, encoding='utf-8', newline='\n')
