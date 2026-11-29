@@ -32,3 +32,9 @@
 .ten-topic-step div{display:flex;flex-wrap:wrap;gap:10px 24px}
 .ten-topic-step div a{display:inline-block}
 @media(max-width:760px){.ten-topic-groups{grid-template-columns:1fr}}
+
+.ten-topic-flagship{display:inline-block;margin-inline-start:.6rem;padding:0 .45em;border:1px solid currentColor;border-radius:4px;color:var(--sr-accent,var(--nr-accent,currentColor));font-size:.8em;font-weight:700}
+.ten-topic-summary,.ten-topic-takeaway{margin:1.2rem 0;padding:.8rem 0 .8rem 1rem;border-left:2px solid var(--sr-accent,var(--nr-accent,currentColor));line-height:1.7}
+.ten-topic-takeaway{max-width:82ch}
+.ten-topic-takeaway h3{margin:.2rem 0 .6rem}
+.ten-topic-takeaway p{margin:.55rem 0}
