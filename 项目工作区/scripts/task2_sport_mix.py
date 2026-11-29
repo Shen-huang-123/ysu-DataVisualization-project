@@ -215,7 +215,7 @@ def publish():
     fragment=(
         f'<!-- sport-mix:start -->\n<h3>固定运动构成后，前五份额仍回升</h3>'
         f'<figure class="additional-core-chart"><a href="{prefix}固定运动构成与奖牌集中度.png">'
-        f'<img src="{prefix}固定运动构成与奖牌集中度.png" alt="固定运动构成前后的集中度和运动贡献" loading="lazy"></a>'
+        f'<img class="chart-surface" src="{prefix}固定运动构成与奖牌集中度.png" alt="固定运动构成前后的集中度和运动贡献" loading="lazy"></a>'
         f'<figcaption>{escape(note)}</figcaption></figure><p>{escape(lead)}</p><p>{escape(group)}</p>'
         f'<p><a href="{prefix}固定运动构成复核.html">查看方法和复算入口</a> · '
         f'<a href="{prefix}三口径集中度.csv">下载三口径结果</a> · '
