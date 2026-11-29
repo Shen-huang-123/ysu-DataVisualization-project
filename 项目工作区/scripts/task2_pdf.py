@@ -1,5 +1,6 @@
 from publish_task2_additional_figures import CASES
 import csv
+import json
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -283,7 +284,7 @@ def add_report_navigation(document,page_numbers):
     if len(document) != 26:
         raise ValueError('任务二报告章节页码与生成结构不符')
     document.set_toc([[1,'封面',1], *[[1,title,page] for title,page in chapters]])
-    from pymupdf import LINK_GOTO, Rect
+    from pymupdf import LINK_GOTO, Point, Rect
     for index, page in enumerate((3,9,16,21)):
         x = 40 + index*70
         document[0].insert_link({'kind': LINK_GOTO, 'from': Rect(x,702,x+70,728), 'page': page-1})
@@ -293,10 +294,47 @@ def add_report_navigation(document,page_numbers):
             hits=document[page_index].search_for(title)
             if len(hits)!=1:
                 raise ValueError(f'无法唯一定位报告证据链接：{title}')
+            destination = page_numbers[target]-1
+            target_position = Point(0,0)
+            if target == 'A_规模扩张与奖牌集中度.png':
+                heading, = document[destination].search_for(CONCENTRATION_TABLE_TITLE)
+                target_position = Point(0,heading.y0-12)
             document[page_index].insert_link({
                 'kind': LINK_GOTO, 'from': hits[0] + (-2,-3,60,3),
-                'page': page_numbers[target]-1,
+                'page': destination, 'to': target_position,
             })
+
+
+CONCENTRATION_TABLE_TITLE = '前五份额的分段比较'
+CONCENTRATION_TABLE_HEADERS = ('统计口径','早期届次中位数','现代届次中位数')
+CONCENTRATION_TABLE_NOTE = '排除 1906。历史奖牌组代理截至 2016，2020 起 Event 标签泛化。'
+
+
+def concentration_table_rows():
+    path = TASK/'07_结论压力测试/结论压力测试摘要.json'
+    data = json.loads(path.read_text(encoding='utf-8'))
+    return (
+        ('运动员获奖行',f'1896—1936 · {data["rows_early_median"]:.1%}',
+         f'1992—2024 · {data["rows_modern_median"]:.1%}'),
+        ('历史奖牌组代理',f'1896—1936 · {data["proxy_early_median"]:.1%}',
+         f'1992—2016 · {data["proxy_modern_median"]:.1%}'),
+    )
+
+
+def draw_concentration_table(c,w,y):
+    y = wrap(c,CONCENTRATION_TABLE_TITLE,40,y,w-80,13,22,P['teal'],'CNB')
+    c.setFillColor(HexColor('#EAF1F0'))
+    c.rect(40,y-6,w-80,21,fill=1,stroke=0)
+    columns = (48,40+(w-80)*.32,40+(w-80)*.66)
+    rows = (CONCENTRATION_TABLE_HEADERS,*concentration_table_rows())
+    for index,row in enumerate(rows):
+        for x,value in zip(columns,row):
+            wrap(c,value,x,y,w*.29,10.5,16,P['teal'] if index==0 else P['ink'],
+                 'CNB' if index==0 else 'CN')
+        c.setStrokeColor(P['line'])
+        c.line(40,y-7,w-40,y-7)
+        y-=22
+    return wrap(c,CONCENTRATION_TABLE_NOTE,40,y+2,w-80,9,15,P['grey'])-7
 
 
 REPORT_ROUTE = (
@@ -310,7 +348,7 @@ REPORT_CONCLUSIONS = (
     ('A','前五份额的届次中位数由 64.8% 降至 40.4%','按获奖行比较 1896—1936 与 1992—2024。奖牌组代理在可比窗口也下降（67.0% → 38.1%）。','A_规模扩张与奖牌集中度.png'),
     ('A','近届前五份额由 39.3% 回升至 41.8%','2016—2024 的获奖覆盖扩大，有效获奖队数从 21.1 降至 18.9。','A_覆盖与有效队数百年轨迹.png'),
     ('B','美国获奖记录增加，份额反而下降','比较两届时，全场分母的扩张可能快过单队获奖记录的增长。','B_十二代表团兴衰曲线.png'),
-    ('B','9 个匹配案例平均高出 2.70 个百分点','巴西原始变化为 −0.57 个百分点，扣除参照组同期变化后为 +0.13。','B_主场效应准实验检验.png'),
+    ('B','9 个主办案例的份额变化平均比匹配组高 2.70 个百分点','巴西 2016：原始变化 −0.57，减去匹配组同期变化 −0.70，约为 +0.13 个百分点。','B_主场效应准实验检验.png'),
     ('C','参赛、获奖和赛程呈现三种比例','巴黎女性参赛行占 49.1%，获奖行占 50.3%，女子专属小项占 45.9%。','C_女性三层平权曲线.png'),
     ('D','运动净减两类，实际更替十四类','拆解 1900 至 1904 年运动更替，才能看到净变化背后的新增与重返。','D_项目新增退出重返流向.png'),
 )
@@ -319,7 +357,7 @@ REPORT_CONCLUSIONS = (
 def sync_report_reading():
     from html import escape
     targets = {
-        'A_规模扩张与奖牌集中度.png': 'medals',
+        'A_规模扩张与奖牌集中度.png': 'concentration-periods',
         'A_覆盖与有效队数百年轨迹.png': '../11_四视角独立交付/四视角核心图复核.html#view-A',
         'B_十二代表团兴衰曲线.png': 'team-share-case',
         'B_主场效应准实验检验.png': 'host-matched-evidence',
@@ -351,6 +389,24 @@ def sync_report_reading():
                     f'- [{code} · {title}]({targets[target] if targets[target].startswith("../") else "./01_百年奥运全景分析_高分版.html"+targets[target]})。{description}'
                     for code,title,description,target in entries)
             source = source.replace(anchor,f'{start}\n{block}\n{end}\n\n{anchor}',1)
+        start,end = '<!-- concentration-periods:start -->','<!-- concentration-periods:end -->'
+        if start in source:
+            left,right = source.index(start),source.index(end)+len(end)+2
+            source = source[:left]+source[right:]
+        rows = concentration_table_rows()
+        if suffix=='html':
+            anchor = '<h2 id="teams">'
+            cells = ''.join(f'<th scope="col">{value}</th>' for value in CONCENTRATION_TABLE_HEADERS)
+            records = ''.join('<tr><th scope="row">'+row[0]+'</th>'+''.join(f'<td>{v}</td>' for v in row[1:])+'</tr>' for row in rows)
+            block = (f'<h3 id="concentration-periods">{CONCENTRATION_TABLE_TITLE}</h3>\n'
+                     f'<table><thead><tr>{cells}</tr></thead><tbody>{records}</tbody></table>\n<p>{CONCENTRATION_TABLE_NOTE}</p>')
+        else:
+            anchor = '## B. 强国兴衰'
+            table = '\n'.join('| '+' | '.join(row)+' |' for row in
+                              (CONCENTRATION_TABLE_HEADERS,('---','---','---'),*rows))
+            block = f'### {CONCENTRATION_TABLE_TITLE}\n\n{table}\n\n{CONCENTRATION_TABLE_NOTE}'
+        assert anchor in source
+        source = source.replace(anchor,f'{start}\n{block}\n{end}\n\n{anchor}',1)
         if suffix=='html' and 'id="host-matched-evidence"' not in source:
             marker = '九个案例平均DID为'
             paragraph = source.rfind('<p>',0,source.index(marker))
@@ -368,7 +424,7 @@ def evidence_link(c,w,y,code,title,description):
 FIGURE_INTERPRETATION = {
     'A_规模扩张与奖牌集中度.png': (
         '读图时先看规模，再看分布。记录总数随着参赛规模和团体项目人数扩大而增加；前五份额则把每届的全场记录设为共同分母，回答获奖记录集中在哪些队手里。',
-        '1896—1936 年前五份额的届次中位数是 64.8%，1992—2024 年是 40.4%。换用历史奖牌组代理，1896—1936 与 1992—2016 两段分别为 67.0% 和 38.1%。2020 年起 Event 泛化，代理口径停于 2016。近届有反向波动：运动员获奖行口径的前五份额从 2016 年的 39.3% 回升到 2024 年的 41.8%。',
+        '两种口径都显示早期中位数较高。奖牌组代理合并同届、同队、同运动、同小项、同奖牌类型的记录，能降低团体人数的影响。近届仍有反向波动，运动员获奖行的前五份额从 2016 年的 39.3% 回升到 2024 年的 41.8%。',
     ),
     'A_历史累计奖牌记录榜.png': (
         '横条长度表示 1896—2024 年累加的获奖运动员记录。美国累计 5,597 条。长期参赛的代表团有更多累积机会，同一支获奖团体也会按成员产生多条记录，因此这里反映的是所用数据中获奖记录的历史规模。',
@@ -379,7 +435,7 @@ FIGURE_INTERPRETATION = {
         '苏联、东德、西德和统一德国分列，可以把身份变迁和份额变化区分开。1980 和 1984 年附近的颜色跳变适合联系抵制背景阅读；单看色阶无法衡量抵制对某队份额的独立影响。',
     ),
     'B_主场效应准实验检验.png': (
-        '读图时，应比较主办队的变化与匹配队同期的变化。这个差值控制了两组共同经历的一部分届次变化，也保留了每个案例的差异。以巴西 2016 为例，主办届份额约从 3.04% 降到 2.47%，扣除参照组同期下降后，差值约为 +0.13 个百分点。',
+        '读图时，应比较主办队的变化与匹配队同期的变化。这个差值控制了两组共同经历的一部分届次变化，也保留了每个案例的差异。以巴西 2016 为例，主办届份额约从 3.04% 降到 2.47%，原始变化为 −0.57 个百分点。匹配组同期下降约 0.70 个百分点，二者相减约为 +0.13 个百分点。',
         '因此平均正值可以与个别主办队的原始份额下降同时存在。匹配条件只覆盖已观测的前届份额，备战投入、东道主资格和项目变化仍可能影响结果。',
     ),
     'B_20届合成对照与稳健性.png': (
@@ -427,7 +483,7 @@ def make_report():
       ('A 累计记录','累计获奖记录前十五','A_历史累计奖牌记录榜.png','累计获奖量同时受参赛历史与团体项目人数影响。美国居首，苏联与德国分别按历史代码记录。','统计单位为获奖运动员记录行。'),
       ('B 强国兴衰','历史不是连续曲线，而是战争、抵制与政体变迁留下的断点','B_十二代表团兴衰曲线.png','USA在1904年达到81%的异常高位，战后多数届次约为12%至16%；URS在1952年起出现连续参赛记录并进入高位；CHN自1984年形成连续轨迹，2008年约9.0%，2024年约7.4%。将历史政体强行拼接，会把制度断点误写成平滑增长。','同届奖牌记录份额；缺席留空；纵轴35%，超限值用三角标注。'),
       ('B 时代接力','同届获奖记录份额的代表团热力图','B_强国时代热力图.png','与趋势图使用相同的代表团顺序和年份范围。灰色表示无参赛记录，白色表示参赛但零获奖，金色框标记1980和1984抵制届次。','色阶上限35%，分母为同届全部获奖记录。'),
-      ('B 准实验检验','9 个匹配案例平均高出 2.70 个百分点','B_主场效应准实验检验.png','9 个主办案例的份额变化平均比匹配组高 2.70 个百分点。每个案例以五个前届份额接近的非主办队作参照。案例自助法 95% 区间为 [1.84, 3.59] 个百分点。五万次组内随机指派未产生同等极端均值，前趋势平均差为0.24个百分点。证据比简单前后比较更强，但主办权并非随机，不能无条件外推为因果。','匹配变量为前届奖牌记录份额；九个案例、小样本、未控制体育投入与资格扩张。结论定位为准实验关联证据。'),
+      ('B 准实验检验','9 个主办案例的份额变化平均比匹配组高 2.70 个百分点','B_主场效应准实验检验.png','9 个主办案例的份额变化平均比匹配组高 2.70 个百分点。每个案例以五个前届份额接近的非主办队作参照。案例自助法 95% 区间为 [1.84, 3.59] 个百分点。五万次组内随机指派未产生同等极端均值，前趋势平均差为0.24个百分点。证据比简单前后比较更强，但主办权并非随机，不能无条件外推为因果。','匹配变量为前届奖牌记录份额；九个案例、小样本、未控制体育投入与资格扩张。结论定位为准实验关联证据。'),
       ('B 扩展合成对照','扩展样本与严格敏感性检验仍支持正向关联','B_20届合成对照与稳健性.png','1948至2024年整理20个候选主办届，其中17届具备三个主办前届次的连续信息，14届达到严格的前拟合质量阈值。每届使用前三届奖牌份额与参赛份额拟合非负合成权重，并排除事件窗口内成为东道主的供体。高拟合样本的平均主办届差为+2.24个百分点，案例自助法95%区间为[1.30, 3.28]；剔除1956双城及1980、1984抵制届后仍为+2.52个百分点。','合成对照提高反事实可比性；后续路径使用完整平衡窗口。主办权仍非随机，不作自然实验或随机试验解释。'),
       ('C 女性平权','人数接近平权，不等于项目机会结构完全对称','C_女性三层平权曲线.png','2024年女性参赛记录占49.1%，女性奖牌记录占50.3%，但官方329个小项中女子专属小项为151个，占45.9%。混合小项、团体人数与项目设置使参赛、获奖和小项三种比例出现差异；三层指标共同展示进展，也保留结构性问题。','参与与获奖按主表Sex字段；2024小项性别属性来自官方补充表。'),
       ('C 代表团结构','同队女性参赛和获奖占比的差','C_2024代表团女性结构差.png','选择参赛记录最多的十五队，分别计算各队女性参赛占比与获奖占比。右侧标出差值绝对值最大的三队。','差值单位为百分点，基于记录行。'),
@@ -475,10 +531,14 @@ def make_report():
             assert end >= 47, 'B 视角正文与页脚重叠'
         else:
             is_extra = img in evidence_images
-            below_figure = report_figure(c,img,40,282,w-80,h-394-(22 if is_extra else 0),
+            chart_height = 270 if img == "A_规模扩张与奖牌集中度.png" else h-394-(22 if is_extra else 0)
+            chart_top = h-112-(22 if is_extra else 0)
+            below_figure = report_figure(c,img,40,chart_top-chart_height,w-80,chart_height,
                                          align_top=True,omit_asset_scope=is_extra)
             accent = CHAPTER_COLORS[kicker[0]]
             y = below_figure-14
+            if img == 'A_规模扩张与奖牌集中度.png':
+                y = draw_concentration_table(c,w,y)
             if is_extra:
                 for heading, group in evidence.reading_sections(body):
                     y = wrap(c,heading,40,y,w-80,11,18,accent,'CNB')

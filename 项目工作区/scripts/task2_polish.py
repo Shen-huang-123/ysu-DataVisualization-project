@@ -57,7 +57,7 @@ for i,v in enumerate(hh.did_pp): axes[0].text(v+(.07 if v>=0 else -.07),i,f'{v:+
 avg=prof.groupby('k')[['host_share','control_share']].mean(); base=avg.loc[-1]
 axes[1].plot(avg.index,avg.host_share-base.host_share,marker='o',lw=2.5,color=P['red'],label='主办国'); axes[1].plot(avg.index,avg.control_share-base.control_share,marker='o',lw=2.5,color=P['teal'],label='匹配组'); axes[1].axvline(0,color=P['gold'],ls='--'); axes[1].axhline(0,color=P['grid']); axes[1].set_xticks(avg.index,[f'{x:+d}' for x in avg.index]); axes[1].set_xlabel('相对主办届的届次'); axes[1].set_ylabel('相对前一届的份额变化（百分点）'); axes[1].legend(frameon=False); axes[1].set_title('事件窗口：主办届出现分化',loc='left',fontweight='bold')
 axes[2].hist(placebo,bins=45,color=P['teal'],alpha=.75); axes[2].axvline(estimate,color=P['red'],lw=3,label=f'观测均值 {estimate:.2f}pp'); axes[2].axvline(-estimate,color=P['red'],lw=1,ls=':'); axes[2].legend(frameon=False,loc='upper left'); axes[2].set_xlabel('随机指派下的平均差分（百分点）'); axes[2].set_title(f'安慰剂检验：{p_label}',loc='left',fontweight='bold')
-fig.suptitle(f'{len(h)} 个匹配案例平均高出 {estimate:.2f} 个百分点',fontsize=21,fontweight='bold',x=.04,ha='left')
+fig.suptitle(f'{len(h)} 个主办案例的份额变化平均比匹配组高 {estimate:.2f} 个百分点',fontsize=21,fontweight='bold',x=.04,ha='left')
 brazil=h.loc[h.NOC.eq('BRA')].iloc[0]
 fig.subplots_adjust(bottom=.23,wspace=.38)
 for ax in axes:
@@ -67,7 +67,7 @@ axes[1].yaxis.label.set_size(12)
 for ax in axes[1:]:
     for text in ax.get_legend().get_texts():
         text.set_fontsize(12)
-fig.text(.04,.075,f'巴西 2016：原始变化 {brazil.change_pp:+.2f} → 扣除参照组后 {brazil.did_pp:+.2f} 个百分点。',fontsize=13,color=P['red'])
+fig.text(.04,.075,f'巴西 2016：原始变化减匹配组同期变化，{brazil.change_pp:+.2f} −（{brazil.comparison_mean_pp:+.2f}）≈ {brazil.did_pp:+.2f} 个百分点。',fontsize=13,color=P['red'])
 fig.text(.04,.025,f'运动员获奖记录行，排除 1906。案例自助法 95% 区间 [{ci[0]:.2f}, {ci[1]:.2f}] 个百分点。主办权并非随机。',fontsize=12,color=P['grey'])
 fig.savefig(FIG/'B_主场效应准实验检验.png',bbox_inches='tight',dpi=220); plt.close(fig)
 
