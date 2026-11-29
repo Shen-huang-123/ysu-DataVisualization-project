@@ -1,5 +1,6 @@
 """A 2024-only sensitivity test requiring no unverified historical medal outcomes."""
 from pathlib import Path
+import sys
 import pandas as pd
 from s2_sport_family import family
 from scipy.stats import kendalltau
@@ -35,6 +36,22 @@ def ranking(frame):
   ranks.setdefault(key,pos)
   out[noc]=ranks[key]
  return out
+
+if '--joint-only' in sys.argv:
+    summaries=[]
+    for label, omitted in (('完整样本',()),('剔除足球',('Football',)),
+                            ('剔除水球',('Water Polo',)),('同时剔除足球和水球',('Football','Water Polo'))):
+        assert set(omitted)<=set(off.family), omitted
+        official_subset=off[~off.family.isin(omitted)]
+        athlete_subset=rows[~rows.family.isin(omitted)]
+        official_rank=ranking(official_subset)['ESP']
+        athlete_rank=ranking(athlete_subset)['ESP']
+        summaries.append({'情景':label,'小项榜名次':official_rank,'获奖行榜名次':athlete_rank,
+                          '行榜减小项榜':athlete_rank-official_rank,
+                          '剩余小项':official_subset.event_id.nunique(),'剩余获奖行':len(athlete_subset)})
+    assert [x['行榜减小项榜'] for x in summaries[:3]]==[-10,-3,-6]
+    pd.DataFrame(summaries).to_csv(OUT/'S2_西班牙足球水球联合剔除.csv',index=False,encoding='utf-8-sig')
+    sys.exit()
 
 base_o=ranking(off);base_r=ranking(rows)
 top=[noc for noc,_ in sorted(base_o.items(),key=lambda x:x[1]) if base_o[noc]<=20]

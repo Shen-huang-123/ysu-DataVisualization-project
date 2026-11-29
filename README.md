@@ -1071,3 +1071,6 @@ A–D八张核心图已重绘并同步四视角复核页。先生成任务二数
 
 
 任务三旗舰研究页首屏渐变已铺满视口，章节与原生证据图占满正文宽度；已验证 390、1440、2560 像素的明暗模式和横向布局。
+
+
+任务三增加三组复算：巴西固定原五队的单位对照、西班牙足球与水球联合剔除、冠军固定队列五千次等量抽样。结果与 CSV 已接入旗舰研究和统一入口。运行 task3_followup_comparisons.py 后运行 publish_flagship_reading.py 和 integrate_research_frontend.py --task3-only。

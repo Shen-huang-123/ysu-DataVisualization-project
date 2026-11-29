@@ -131,3 +131,5 @@ html body.flagship-reading .rank-slope :is(figcaption,.rank-head),html body.flag
  html body.flagship-reading .flagship-chapters a{grid-template-columns:32px minmax(0,1fr);column-gap:8px}
  html body.flagship-reading .flagship-topic-finding{grid-column:2}
 }
+
+html body.flagship-reading .flagship-chapter h3[id]{scroll-margin-top:100px}

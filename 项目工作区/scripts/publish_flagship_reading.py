@@ -55,7 +55,15 @@ while i<len(lines):
   while i<len(lines) and lines[i].startswith('- '):items.append('<li>'+inline(lines[i][2:])+'</li>');i+=1
   blocks.append('<ul>'+''.join(items)+'</ul>');continue
  m=re.match(r'^(#{1,6}) (.*)',line)
- blocks.append(f'<h{len(m[1])}>{inline(m[2])}</h{len(m[1])}>' if m else '<p>'+inline(line)+'</p>');i+=1
+ if m:
+  anchors={'足球、水球一起剔除后，西班牙还差几位？':'football-water-polo',
+           '固定五队后，换统计单位会让巴西结果变号吗？':'brazil-fixed-controls',
+           '随机抽 50 项，和实际保留的 50 项相比怎样？':'dynasty-same-size'}
+  anchor=f' id="{anchors[m[2]]}"' if m[2] in anchors else ''
+  blocks.append(f'<h{len(m[1])}{anchor}>{inline(m[2])}</h{len(m[1])}>')
+ else:
+  blocks.append('<p>'+inline(line)+'</p>')
+ i+=1
 content='<article class="method-reading"><nav class="method-actions"><a href="统一中文入口/index.html#research-closure">← 返回专题深挖</a><a href="三篇旗舰专题_研究闭环.md" download>下载 Markdown 原文 ↓</a></nav><p class="flagship-kicker">专题深挖 / 三篇旗舰专题 · 研究闭环</p>'+''.join(blocks)+'</article>'
 s.main.append(BeautifulSoup(content,'html.parser'))
 # Structure the complete source into navigable research chapters.
@@ -113,7 +121,7 @@ strap.string='让结论经过反例，再接受检验。'
 hero.h1.insert_after(strap)
 hero.append(rail)
 s.body['class']=s.body.get('class',[])+['flagship-reading']
-s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css?v=4'))
+s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css?v=5'))
 for a in s.select('#xz-nav .xz-links a'):
  a.attrs.pop('aria-current',None)
  if a.get('href','').endswith('统一中文入口/index.html'):a['aria-current']='page'

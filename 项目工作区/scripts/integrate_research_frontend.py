@@ -42,11 +42,13 @@ body = '<div class="rc-tabs" role="group" aria-label="选择研究专题">'+''.j
     f'<button type="button" data-rc-case="{i}" aria-pressed="{str(i==0).lower()}">{case[0]}</button>'
     for i,case in enumerate(cases))+'</div>'
 figures = flagship_figures(D)
+followups = ("football-water-polo","brazil-fixed-controls","dynasty-same-size")
 for i,(_,question,finding,method,boundary,primary,secondary) in enumerate(cases):
     body += (f'<article data-rc-panel="{i}" {"hidden" if i else ""}><h3>{question}</h3>'
              f'<p class="rc-finding">{finding}</p>{figures[i]}<dl><dt>怎样检验</dt><dd>{method}</dd>'
              f'<dt>反例与边界</dt><dd>{boundary}</dd></dl>'
-             f'<p><a href="{primary[1]}">{primary[0]}</a> · <a href="{secondary[1]}">{secondary[0]}</a></p></article>')
+             f'<p><a href="{primary[1]}">{primary[0]}</a> · <a href="{secondary[1]}">{secondary[0]}</a> · '
+             f'<a href="../三篇旗舰专题_研究闭环.html#{followups[i]}">看进一步对照</a></p></article>')
 body += ('<p><a href="../三篇旗舰专题_研究闭环.html">阅读三篇完整研究</a> · '
          '<a href="../十专题深度核验.html">查看十专题深度核验</a></p>')
 t3 = section('三道问题，三种证据检验','从具体案例进入，沿着原始读数、比较设计和反例逐步核对。',body)
