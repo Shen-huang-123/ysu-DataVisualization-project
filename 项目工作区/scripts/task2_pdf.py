@@ -391,7 +391,8 @@ def make_report():
             below_figure = report_figure(c,img,40,282,w-80,h-394,align_top=True)
             accent = CHAPTER_COLORS[kicker[0]]
             y = wrap(c,'图表解读',40,below_figure-14,w-80,13,23,accent,'CNB')
-            y = wrap(c,body,40,y,w-80,11.5,19,indent=True)
+            for index, paragraph in enumerate(body.split('\n\n')):
+                y = wrap(c,paragraph,40,y-6*bool(index),w-80,11.5,19,indent=True)
             for heading, paragraph in zip(('如何读图','比较与边界'), FIGURE_INTERPRETATION.get(img, ())):
                 y = wrap(c,heading,40,y-6,w-80,11,20,accent,'CNB')
                 y = wrap(c,paragraph,40,y,w-80,11.5,19,indent=True)
