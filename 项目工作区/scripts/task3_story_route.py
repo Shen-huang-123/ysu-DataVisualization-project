@@ -1,5 +1,6 @@
 from html import escape
 import json
+import os
 from pathlib import Path
 import re
 
@@ -128,6 +129,33 @@ def publish_chart_guides(task):
         path.write_text(text,encoding='utf-8')
 
 
+def publish_topic_scopes(task):
+    topics=json.loads((task/'十专题深度核验.json').read_text(encoding='utf-8'))
+    start,end='<!-- TOPIC_SCOPE_START -->','<!-- TOPIC_SCOPE_END -->'
+    for topic in topics:
+        code=topic['code']
+        page=task/topic['source']
+        period,unit,guide,source=READING[code]
+        def relative(target):
+            return Path(os.path.relpath(task/target,page.parent)).as_posix()
+        text=page.read_text(encoding='utf-8')
+        text=re.sub(re.escape(start)+r'.*?'+re.escape(end)+r'\n?', '',text,flags=re.S)
+        marker='<!-- DEPTH_EXTENSION_START -->'
+        if marker not in text:
+            marker='</body>'
+        assert marker in text,page
+        block=(f'{start}<aside class="topic-publication-scope" aria-label="统计口径与复核">'
+               f'<p><strong>范围</strong> {escape(period)}。排除 1906。<br>'
+               f'<strong>单位</strong> {escape(unit)}。</p><p>{escape(guide)}</p>'
+               f'<a href="{escape(relative(source))}">下载复核数据</a> · '
+               f'<a href="{escape(relative(REVIEW))}#{code}">查看读数与证据边界</a></aside>{end}\n')
+        text=text.replace(marker,block+marker,1)
+        stylesheet=relative('../共享组件/research-closure.css')
+        text=re.sub(r'<link[^>]*href=["\x27][^"\x27]*research-closure\.css[^"\x27]*["\x27][^>]*>', '',text)
+        text=text.replace('</head>',f'<link rel="stylesheet" href="{stylesheet}?v=8"></head>',1)
+        page.write_text(text,encoding='utf-8')
+
+
 def publish_review_route(task=TASK):
     path=task/REVIEW
     text=path.read_text(encoding='utf-8')
@@ -155,11 +183,12 @@ def publish_review_route(task=TASK):
         assert match,code
         close=text.index('</section>',match.end())
         text=text[:close]+nav+text[close:]
-    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=7',text)
+    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=8',text)
     if not count:
-        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=7"></head>',1)
+        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=8"></head>',1)
     path.write_text(text,encoding='utf-8')
     publish_chart_guides(task)
+    publish_topic_scopes(task)
 
 
 if __name__ == '__main__':

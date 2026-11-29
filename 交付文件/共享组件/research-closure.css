@@ -57,3 +57,7 @@ html body main .topic nav.ten-topic-step:not(#xz-nav) a:is(:hover,:focus-visible
 .review-bar-axis{display:flex;justify-content:space-between;margin-top:.5rem;font-size:.8em}
 .review-bar-track{grid-column:1/-1;background:#89999c55;height:.45rem}
 .review-bar-track i{display:block;height:100%;background:var(--review-accent,var(--sr-accent,currentColor))}
+
+.topic-publication-scope{margin:2rem auto;padding:1rem 0;border-block:1px solid var(--nr-line,var(--sr-line,#89999c55));width:88%;box-sizing:border-box;color:inherit;line-height:1.65}
+.topic-publication-scope p{margin:.3rem 0 .8rem}
+.topic-publication-scope a{text-decoration:underline;text-underline-offset:.25em}
