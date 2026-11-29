@@ -5,15 +5,10 @@
   const sections = links.map(link => document.getElementById(link.hash.slice(1)));
   const dialog = document.getElementById('core-figure-dialog');
   const siteNav = document.getElementById('xz-nav');
-  const syncNavSize = () => {
-    if (siteNav) main.style.setProperty('--core-nav-top',siteNav.getBoundingClientRect().bottom+'px');
-    main.style.setProperty('--core-view-height',nav.getBoundingClientRect().height+'px');
-    schedule();
-  };
   let pending = false;
   function currentChapter() {
     pending = false;
-    const threshold = Math.max(nav.getBoundingClientRect().bottom + 25, parseFloat(getComputedStyle(sections[0]).scrollMarginTop) + 4);
+    const threshold = (siteNav?.getBoundingClientRect().bottom || 0) + 48;
     let active = 0;
     sections.forEach((section,index) => {
       if (section.getBoundingClientRect().top <= threshold) active = index;
@@ -32,10 +27,6 @@
   addEventListener('resize',schedule,{passive:true});
   addEventListener('hashchange',schedule);
   addEventListener('load',schedule);
-  syncNavSize();
-  const navigationResize = new ResizeObserver(syncNavSize);
-  navigationResize.observe(nav);
-  if (siteNav) navigationResize.observe(siteNav);
   currentChapter();
   if (!dialog.showModal) return;
 
