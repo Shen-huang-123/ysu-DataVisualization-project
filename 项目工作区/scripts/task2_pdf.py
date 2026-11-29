@@ -368,6 +368,7 @@ def make_report():
                   '方法与复算：任务二／12_固定运动构成，含三口径、逐队份额、逐运动贡献及敏感性表。'))
     import publish_task2_evidence_charts as evidence
     evidence.draw(write_assets=False)
+    evidence_images = {case[1] for case in evidence.cases}
     extended = []
     topic_labels = iter(('获奖记录密度','获奖覆盖','东亚代表团','主场匹配对照','女子小项','代表团分母','早期运动','现代运动'))
     for code,filename,title,scope,reading,source in evidence.cases:
@@ -390,12 +391,18 @@ def make_report():
         else:
             below_figure = report_figure(c,img,40,282,w-80,h-394,align_top=True)
             accent = CHAPTER_COLORS[kicker[0]]
-            y = wrap(c,'图表解读',40,below_figure-14,w-80,13,23,accent,'CNB')
-            for index, paragraph in enumerate(body.split('\n\n')):
-                y = wrap(c,paragraph,40,y-6*bool(index),w-80,11.5,19,indent=True)
-            for heading, paragraph in zip(('如何读图','比较与边界'), FIGURE_INTERPRETATION.get(img, ())):
-                y = wrap(c,heading,40,y-6,w-80,11,20,accent,'CNB')
-                y = wrap(c,paragraph,40,y,w-80,11.5,19,indent=True)
+            y = below_figure-14
+            if img in evidence_images:
+                for heading, group in evidence.reading_sections(body):
+                    y = wrap(c,heading,40,y,w-80,11,18,accent,'CNB')
+                    for paragraph in group:
+                        y = wrap(c,paragraph,40,y,w-80,11.5,17,indent=True)-2
+            else:
+                y = wrap(c,'图表解读',40,y,w-80,13,23,accent,'CNB')
+                y = wrap(c,body,40,y,w-80,11.5,19,indent=True)
+                for heading, paragraph in zip(('如何读图','比较与边界'), FIGURE_INTERPRETATION.get(img, ())):
+                    y = wrap(c,heading,40,y-6,w-80,11,20,accent,'CNB')
+                    y = wrap(c,paragraph,40,y,w-80,11.5,19,indent=True)
             assert y >= 47, f'图表解读与页脚重叠：{img}'
         footer_note(c,w,note); c.showPage(); p+=1
     # final

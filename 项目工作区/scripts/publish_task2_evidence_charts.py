@@ -129,6 +129,15 @@ def draw(*, write_assets=True):
              ('1896—1948' if i==0 else '1988—2024')+'，排除 1906。点表示该届有参赛记录；按归一运动类别。',text,
              '../02_数据表/D_代表项目出现矩阵.csv',write_assets=write_assets)
 
+def reading_sections(reading):
+    overview, example, method, *limits = reading.split('\n\n')
+    return (
+        ('图表解读', (overview, example)),
+        ('如何读图', (method,)),
+        ('比较与边界', tuple(limits)),
+    )
+
+
 def publish():
     web=READING/'四视角核心图复核.html'
     text=web.read_text(encoding='utf-8')
@@ -139,9 +148,17 @@ def publish():
         body,notes=[],[]
         for _,filename,title,scope,reading,source in (case for case in cases if case[0]==code):
             url='../04_核心图表/'+filename
-            paragraphs = ''.join(f'<p>{escape(paragraph)}</p>' for paragraph in reading.split('\n\n'))
+            sections = reading_sections(reading)
+            paragraphs = ''.join(
+                f'<h4>{heading}</h4>' + ''.join(f'<p>{escape(paragraph)}</p>' for paragraph in group)
+                for heading, group in sections
+            )
+            markdown = '\n\n'.join(
+                '### ' + heading + '\n\n' + '\n\n'.join(group)
+                for heading, group in sections
+            )
             body.append(f'<h3>{escape(title)}</h3><figure class="additional-core-chart"><a href="{url}"><img class="chart-surface" src="{url}" alt="{escape(title)}" loading="lazy"></a><figcaption>{escape(scope)}</figcaption></figure>{paragraphs}<p><a href="{source}">下载复核数据</a></p>')
-            notes.append(f'## {title}\n\n![{title}]({url})\n\n{reading}\n\n**口径。** {scope} [下载复核数据]({source})')
+            notes.append(f'## {title}\n\n![{title}]({url})\n\n{markdown}\n\n**口径。** {scope} [下载复核数据]({source})')
         index=text.index('</section>',text.index(f'id="view-{code}"'))
         text=text[:index]+start+'\n'+'\n'.join(body)+'\n'+end+'\n'+text[index:]
         path,=READING.glob(f'{code}_*.md')
