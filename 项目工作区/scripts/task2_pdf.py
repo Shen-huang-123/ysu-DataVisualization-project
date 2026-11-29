@@ -760,10 +760,10 @@ def poster_women(c,x,y,width,rows,paris):
     paris_y = bottom+222*float(rows[-1]['women_only_event_share'])/.60
     c.setStrokeColor(colors[-1])
     c.setLineWidth(1)
-    c.line(paris_x-4,paris_y-4,paris_x-17,paris_y-33)
+    c.line(paris_x-4,paris_y-4,paris_x-17,paris_y-53)
     c.setFont('CNB',14)
     c.setFillColor(P['ink'])
-    c.drawRightString(paris_x-21,paris_y-35,'2024 官方小项表')
+    c.drawRightString(paris_x-21,paris_y-55,'2024 官方小项表')
     return wrap(c,'口径｜参赛和获奖按运动员记录行。小项历史用 Event 代理，2020 留空，巴黎用官方结构表。排除 1906。',x,bottom-57,width,13,18,P['grey'])
 
 
