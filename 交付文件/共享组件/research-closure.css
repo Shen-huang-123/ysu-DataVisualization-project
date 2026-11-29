@@ -58,6 +58,34 @@ html body main .topic nav.ten-topic-step:not(#xz-nav) a:is(:hover,:focus-visible
 .review-bar-track{grid-column:1/-1;background:#89999c55;height:.45rem}
 .review-bar-track i{display:block;height:100%;background:var(--review-accent,var(--sr-accent,currentColor))}
 
-.topic-publication-scope{margin:2rem auto;padding:1rem 0;border-block:1px solid var(--nr-line,var(--sr-line,#89999c55));width:88%;box-sizing:border-box;color:inherit;line-height:1.65}
-.topic-publication-scope p{margin:.3rem 0 .8rem}
-.topic-publication-scope a{text-decoration:underline;text-underline-offset:.25em}
+body div.topic-publication-scope[aria-label] {
+  --scope-surface: #f2f5f4;
+  --scope-ink: #253943;
+  --scope-link: #24545b;
+  --scope-border: #bdcdce;
+  width: 88%;
+  box-sizing: border-box;
+  margin: 2rem auto;
+  padding: 1rem clamp(1rem, 2vw, 1.75rem);
+  border: 1px solid var(--scope-border);
+  border-radius: .5rem;
+  background: var(--scope-surface) !important;
+  color: var(--scope-ink) !important;
+  line-height: 1.65;
+}
+body.xz-dark div.topic-publication-scope[aria-label] {
+  --scope-surface: #1c2b34;
+  --scope-ink: #e4eded;
+  --scope-link: #aaddda;
+  --scope-border: #485c65;
+}
+.topic-publication-scope p { margin: 0 0 .75rem; }
+body .topic-publication-scope :is(p, strong) { color: var(--scope-ink) !important; }
+body .topic-publication-scope a {
+  color: var(--scope-link) !important;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+body .topic-publication-scope,
+body .topic-publication-scope :is(p, strong, a) { transition: none; }

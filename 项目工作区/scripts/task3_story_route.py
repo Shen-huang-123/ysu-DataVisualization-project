@@ -144,15 +144,15 @@ def publish_topic_scopes(task):
         if marker not in text:
             marker='</body>'
         assert marker in text,page
-        block=(f'{start}<aside class="topic-publication-scope" aria-label="统计口径与复核">'
+        block=(f'{start}<div role="region" class="topic-publication-scope" aria-label="统计口径与复核">'
                f'<p><strong>范围</strong> {escape(period)}。排除 1906。<br>'
                f'<strong>单位</strong> {escape(unit)}。</p><p>{escape(guide)}</p>'
                f'<a href="{escape(relative(source))}">下载复核数据</a> · '
-               f'<a href="{escape(relative(REVIEW))}#{code}">查看读数与证据边界</a></aside>{end}\n')
+               f'<a href="{escape(relative(REVIEW))}#{code}">查看读数与证据边界</a></div>{end}\n')
         text=text.replace(marker,block+marker,1)
         stylesheet=relative('../共享组件/research-closure.css')
         text=re.sub(r'<link[^>]*href=["\x27][^"\x27]*research-closure\.css[^"\x27]*["\x27][^>]*>', '',text)
-        text=text.replace('</head>',f'<link rel="stylesheet" href="{stylesheet}?v=8"></head>',1)
+        text=text.replace('</head>',f'<link rel="stylesheet" href="{stylesheet}?v=9"></head>',1)
         page.write_text(text,encoding='utf-8')
 
 
@@ -183,9 +183,9 @@ def publish_review_route(task=TASK):
         assert match,code
         close=text.index('</section>',match.end())
         text=text[:close]+nav+text[close:]
-    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=8',text)
+    text,count=re.subn(r'research-closure\.css\?v=\d+','research-closure.css?v=9',text)
     if not count:
-        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=8"></head>',1)
+        text=text.replace('</head>','<link rel="stylesheet" href="../共享组件/research-closure.css?v=9"></head>',1)
     path.write_text(text,encoding='utf-8')
     publish_chart_guides(task)
     publish_topic_scopes(task)
