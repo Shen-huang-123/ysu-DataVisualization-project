@@ -19,7 +19,10 @@ def comparison_figure(title, rows, low, high, caption):
         interval = f' <span>［{signed(start)}，{signed(end)}］</span>' if bounds else ''
         mark = (f'<span class="rc-range" style="--start:{pos(start):.3f}%;--end:{pos(end):.3f}%"></span>'
                 f'<span class="rc-point" style="--point:{pos(value):.3f}%"></span>')
-        body.append(f'<li><div class="rc-compare-label"><span>{escape(label)}<small>{escape(detail)}</small></span>'
+        crosses_zero = bounds is not None and start < 0 < end
+        row_style = ' class="rc-crosses-zero"' if crosses_zero else ''
+        status = ' <small>95% 区间跨零</small>' if crosses_zero else ''
+        body.append(f'<li{row_style}><div class="rc-compare-label"><span>{escape(label)}{status}<small>{escape(detail)}</small></span>'
                     f'<strong>{signed(value)}{interval}</strong></div><div class="rc-track" aria-hidden="true">{mark}</div></li>')
     return (f'<figure class="rc-evidence"><figcaption>{escape(title)}</figcaption>'
             f'<div class="rc-scale"><span>{signed(low)}</span><span style="left:{axis:.3f}%">0</span>'

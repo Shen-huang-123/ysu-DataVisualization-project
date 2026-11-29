@@ -73,9 +73,9 @@ for name,markup in pages.items():
         assert marker in s
         s=s.replace(marker,marker+block,1)
     prefix=os.path.relpath(D/'共享组件',path.parent).replace('\\','/')
-    s=s.replace('research-closure.css?v=1','research-closure.css?v=2') if name.startswith('任务三') else s
+    s=re.sub(r'research-closure\.css\?v=\d+', 'research-closure.css?v=3', s) if name.startswith('任务三') else s
     if 'research-closure.css' not in s:
-        s=s.replace('</head>',f'<link rel="stylesheet" href="{prefix}/research-closure.css?v=2"></head>',1)
+        s=s.replace('</head>',f'<link rel="stylesheet" href="{prefix}/research-closure.css?v=3"></head>',1)
         s=s.replace('</body>',f'<script defer src="{prefix}/research-closure.js?v=1"></script></body>',1)
     path.write_text(s,encoding='utf-8')
 print(f'Integrated research into {len(pages)} task pages.')

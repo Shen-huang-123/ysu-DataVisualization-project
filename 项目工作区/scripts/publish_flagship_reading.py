@@ -18,6 +18,7 @@ def inline(t):
  t=re.sub(r'`([^`]+)`',r'<code>\1</code>',t)
  t=re.sub(r'\*\*([^*]+)\*\*',r'<strong>\1</strong>',t)
  return re.sub(r'\[([^]]+)\]\(([^)]+)\)',r'<a href="\2">\1</a>',t)
+figures=flagship_figures(delivery)
 lines=source.read_text('utf-8-sig').splitlines();blocks=[];i=0
 while i<len(lines):
  line=lines[i]
@@ -38,6 +39,12 @@ while i<len(lines):
    continue
   if path.endswith('/主场来源敏感性.png'):
    blocks.append(host_sensitivity_figure(delivery))
+   i+=1
+   continue
+  if path.endswith('/冠军延续来源敏感性.png'):
+   chart = figures[2].replace('<figure class="rc-evidence">','<figure class="rc-evidence" id="dynasty-intervals">',1)
+   data = 'S3_冠军的保质期/11_历史来源敏感性/固定队列三方案复算.csv'
+   blocks.append(chart.replace('</figure>',f'<a href="{data}">下载固定队列复算 CSV</a></figure>'))
    i+=1
    continue
   blocks.append(f'<figure style="margin:1.5rem 0"><a href="{path}"><img src="{path}" alt="{alt}" style="display:block;max-width:100%;height:auto"></a><figcaption>{alt}</figcaption></figure>')
@@ -62,9 +69,9 @@ for node in list(article.children):
   chapters.append(current)
  if current is not None and node is not current:
   current.append(node.extract())
-for chapter,figure in zip(chapters,flagship_figures(delivery)):
+for chapter,figure in zip(chapters,figures[:2]):
  chapter.h2.insert_after(BeautifulSoup(figure,'html.parser'))
-s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/research-closure.css?v=2'))
+s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/research-closure.css?v=3'))
 for paragraph in article.select('p'):
  strong=paragraph.find('strong',recursive=False)
  if strong and paragraph.contents[0] is strong:

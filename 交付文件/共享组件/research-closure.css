@@ -15,3 +15,8 @@
 .rc-range{position:absolute;left:var(--start);width:calc(var(--end) - var(--start));height:.26rem;top:.245rem;background:currentColor;opacity:.65}
 .rc-point{position:absolute;left:var(--point);top:50%;width:.52rem;height:.52rem;transform:translate(-50%,-50%);border-radius:50%;background:currentColor}
 .rc-evidence .rc-note{margin:.8rem 0 0}
+
+.rc-evidence#dynasty-intervals{color:var(--sr-ink,currentColor);scroll-margin-top:100px}
+.rc-crosses-zero .rc-compare-label>span>small:first-of-type{display:inline;color:var(--sr-accent,currentColor);font-weight:700;margin-left:.4rem;opacity:1}
+.rc-crosses-zero .rc-range,.rc-crosses-zero .rc-point{background:var(--sr-accent,currentColor);opacity:1}
+.rc-crosses-zero .rc-track::after{opacity:1}
