@@ -1,5 +1,5 @@
 from evidence_guard import presentation_html
-from task3_flagship_figures import flagship_figures, medal_rank_figure
+from task3_flagship_figures import flagship_figures, host_sensitivity_figure, medal_rank_figure
 from pathlib import Path
 from bs4 import BeautifulSoup
 from html import escape
@@ -34,6 +34,10 @@ while i<len(lines):
   alt,path=map(escape,image.groups())
   if path.endswith('/S2_双口径排名重排.png'):
    blocks.append(medal_rank_figure(delivery))
+   i+=1
+   continue
+  if path.endswith('/主场来源敏感性.png'):
+   blocks.append(host_sensitivity_figure(delivery))
    i+=1
    continue
   blocks.append(f'<figure style="margin:1.5rem 0"><a href="{path}"><img src="{path}" alt="{alt}" style="display:block;max-width:100%;height:auto"></a><figcaption>{alt}</figcaption></figure>')

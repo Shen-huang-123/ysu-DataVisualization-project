@@ -92,3 +92,21 @@ def medal_rank_figure(delivery):
             f'<div class="rank-labels rank-right" aria-label="运动员记录行口径名次">{"".join(right)}</div></div>'
             '<p>取官方榜前 15 个代表团，右侧标出同一批代表团的实际名次。两榜均按金、银、铜排序，排除个人中立运动员。仅巴黎 2024，1906 不在范围内。</p>'
             f'<a href="{asset}">下载双口径完整排名 CSV</a></figure>')
+
+
+def host_sensitivity_figure(delivery):
+    source = ('S1_东道主效应/01_来源与口径敏感性/'
+              '三方案共同案例摘要.csv')
+    summary = pd.read_csv(delivery/'任务三_专题深挖'/source)
+    rows = [
+        (row['方案'],f'{int(row["共同主办案例数"])} 个共同案例',
+         row['平均差值'],(row['区间下限'],row['区间上限']))
+        for _,row in summary.iterrows()
+    ]
+    chart = comparison_figure(
+        '15 个共同主办案例的平均差值（百分点）',rows,-1,6,
+        '圆点为主办届减合成对照的平均值，横线为按主办案例重抽样的 95% 区间。三种情景的平均差值均为正，个别案例可为负。1948—2016 年，按历史小项奖牌代理计量，排除 1906。'
+    )
+    return chart.replace('<figure class="rc-evidence">',
+                         '<figure class="rc-evidence" id="host-sensitivity-figure">',1).replace(
+        '</figure>',f'<a href="{source}">下载三方案共同案例摘要 CSV</a></figure>',1)
