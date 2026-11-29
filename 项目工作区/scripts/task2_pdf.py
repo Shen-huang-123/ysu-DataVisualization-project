@@ -629,7 +629,7 @@ def poster_us_comparison(c, x, y, width):
     c.drawCentredString(left,y-289,f'全场 {totals[0]:,} 条')
     c.drawCentredString(right,y-289,f'全场 {totals[1]:,} 条')
     below = wrap(c,'全场获奖记录增长更快，美国所占份额因此下降。',x,y-331,width,16,23)
-    return wrap(c,'口径｜2016 与 2020，两届均按获奖运动员记录行。排除 1906。',x,below-12,width,13,18,P['grey'])
+    return wrap(c,'口径｜2016 与 2020。团体项目按获奖运动员逐人计行。排除 1906。',x,below-12,width,13,18,P['grey'])
 
 
 def poster_rows(name):
@@ -738,7 +738,8 @@ def poster_women(c,x,y,width,rows,paris):
         px = x+index*width/3
         wrap(c,f'{share:.1%}',px,y,width/3,29,34,color,'CNB')
         wrap(c,label,px,y-28,width/3,15,19)
-        wrap(c,f'{round(share*total):,} / {total:,}',px,y-52,width/3,15,19,P['grey'])
+        unit = ('条参赛记录','条获奖记录','个小项')[index]
+        wrap(c,f'{round(share*total):,}／{total:,} {unit}',px,y-52,width/3,13,19,P['grey'])
         dash,marker=style
         c.saveState()
         c.setStrokeColor(color)
@@ -822,7 +823,7 @@ def make_poster():
     headline = f'前五份额 {float(editions[0]["top5_share"]):.1%} → {float(editions[-1]["top5_share"]):.1%}'
     cards = (
         ('A','奖牌格局',headline,lambda x,y: poster_medal_share(c,x,y,column,editions)),
-        ('B','代表团兴衰','美国记录数上升，份额下降',lambda x,y: poster_us_comparison(c,x,y,column)),
+        ('B','代表团兴衰','美国获奖记录增加，同届份额下降',lambda x,y: poster_us_comparison(c,x,y,column)),
         ('C','女性参与','巴黎 2024 的三种比例',lambda x,y: poster_women(
             c,x,y,column,poster_rows('C_女性参与获奖与小项.csv'),editions[-1])),
         ('D','项目演化','净减 2 类，更替 14 类',lambda x,y: poster_sport_turnover(c,x,y,column)),
