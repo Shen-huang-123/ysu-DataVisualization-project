@@ -151,3 +151,5 @@ html body.supplement-reading.flagship-reading.xz-dark { background-color:#0b1d24
  .flagship-reading .flagship-hero :is(h1,.flagship-strap,.flagship-chapters){animation:flagship-entry .7s cubic-bezier(.22,1,.36,1) both}
 }
 @keyframes flagship-entry{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+body.flagship-reading .oa-world > .oa-landscape { display: none; }
