@@ -122,7 +122,7 @@ strap.string='让结论经过反例，再接受检验。'
 hero.h1.insert_after(strap)
 hero.append(rail)
 s.body['class']=s.body.get('class',[])+['flagship-reading']
-s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css?v=6'))
+s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css?v=7'))
 for a in s.select('#xz-nav .xz-links a'):
  a.attrs.pop('aria-current',None)
  if a.get('href','').endswith('统一中文入口/index.html'):a['aria-current']='page'
@@ -202,6 +202,22 @@ pair_chart(chart,'<dl class="flagship-proof-readings">'+''.join(interval_cards)+
 chart.parent.insert_after(BeautifulSoup(
     '<p><a href="S3_冠军的保质期/11_历史来源敏感性/联会核验恢复队列.csv" download>下载 53 项复算结果</a> · '
     '<a href="#dynasty-same-size">核对原队列、来源和抽样方法</a></p>','html.parser'))
+# Share the entrance atmosphere and particle motion without copying its layout.
+entry = BeautifulSoup((folder/'统一中文入口/index.html').read_text(encoding='utf8'),'html.parser')
+editorial = entry.select_one('#olympic-editorial-style').get_text()
+motion = entry.select_one('#olympic-editorial-script').get_text()
+s.head.append(s.new_tag('link', rel='stylesheet', href='../共享组件/olympic-atmosphere.css?v=3'))
+s.body.append(s.new_tag('script', src='../共享组件/olympic-atmosphere.js?v=1', defer=''))
+particle_style = s.new_tag('style')
+particle_style.string = '\n'.join(re.findall(
+    r'(?m)^(?:\.ed-particles?[^{}]*\{[^{}]*\}|@keyframes ed-fall[^\n]*)', editorial
+))
+s.head.append(particle_style)
+particle_script = s.new_tag('script')
+particle_script.string = "(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;"+motion[
+    motion.index('const colors='):motion.index('for(const hero of document.querySelectorAll')
+]+ "})();"
+s.body.append(particle_script)
 out.write_text(str(s),'utf8')
 for p in presentation_html(delivery):
  if p==out:continue

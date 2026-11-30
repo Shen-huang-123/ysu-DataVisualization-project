@@ -142,3 +142,12 @@ html body.flagship-reading .flagship-chapter h3[id]{scroll-margin-top:100px}
 .flagship-proof-readings dt{font-weight:700}
 .flagship-proof-readings dd{margin:0;line-height:1.65}
 @media(max-width:760px){.flagship-proof-pair{grid-template-columns:minmax(0,1fr)}}
+
+html body.supplement-reading.flagship-reading { background-color:#f5f4ef !important; }
+html body.supplement-reading.flagship-reading.xz-dark { background-color:#0b1d24 !important; }
+@media(max-width:800px){.flagship-reading .ed-particle:nth-child(n+13){display:none}.flagship-reading .ed-particles{opacity:.46}}
+@media(prefers-reduced-motion:reduce){.flagship-reading .ed-particles{display:none!important}}
+@media(prefers-reduced-motion:no-preference){
+ .flagship-reading .flagship-hero :is(h1,.flagship-strap,.flagship-chapters){animation:flagship-entry .7s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes flagship-entry{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
