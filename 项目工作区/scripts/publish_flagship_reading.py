@@ -1,5 +1,5 @@
 from evidence_guard import presentation_html
-from task3_flagship_figures import flagship_figures, host_sensitivity_figure, medal_rank_figure
+from task3_flagship_figures import comparison_figure, flagship_figures, host_sensitivity_figure, medal_rank_figure
 from pathlib import Path
 from bs4 import BeautifulSoup
 from html import escape
@@ -122,7 +122,7 @@ strap.string='让结论经过反例，再接受检验。'
 hero.h1.insert_after(strap)
 hero.append(rail)
 s.body['class']=s.body.get('class',[])+['flagship-reading']
-s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css?v=5'))
+s.head.append(s.new_tag('link',rel='stylesheet',href='../共享组件/flagship-reading.css?v=6'))
 for a in s.select('#xz-nav .xz-links a'):
  a.attrs.pop('aria-current',None)
  if a.get('href','').endswith('统一中文入口/index.html'):a['aria-current']='page'
@@ -153,6 +153,55 @@ for anchor, (path, cols, title, note) in proofs.items():
  heading=s.find(id=anchor)
  heading.insert_after(BeautifulSoup(block,'html.parser'))
  heading['style']='scroll-margin-top: 7rem'
+# Put the headline comparisons alongside their charts.
+def pair_chart(chart, summary):
+    wrapper=s.new_tag('div',attrs={'class':'flagship-proof-pair'})
+    chart.insert_before(wrapper)
+    wrapper.append(chart.extract())
+    wrapper.append(BeautifulSoup(summary,'html.parser'))
+
+brazil_chart=chapters[1].select_one('figure.rc-evidence')
+brazil_chart['id']='brazil-figure'
+with (folder/proofs['brazil-fixed-controls'][0]).open(encoding='utf-8-sig',newline='') as file:
+ brazil=list(csv.DictReader(file))
+cards=[]
+for row in brazil:
+ reference=float(row['参照值'])
+ design=escape(row['比较设计'])
+ unit=escape(row['统计单位'])
+ reference_label=escape(row['参照值定义'])
+ cards.append(f'<div><dt>{design}</dt><dd>{unit}<br>{reference_label} {reference:+.2f}<br>'
+              f'<strong>{float(row["差值百分点"]):+.2f} 个百分点</strong></dd></div>')
+pair_chart(brazil_chart,'<dl class="flagship-proof-readings">'+''.join(cards)+'</dl>')
+brazil_chart.parent.insert_after(BeautifulSoup(
+    '<p><a href="#brazil-fixed-controls">核对比较方法及完整结果表</a> · '
+    f'<a href="{proofs["brazil-fixed-controls"][0]}" download>下载三组复算数据</a></p>','html.parser'))
+
+def csv_rows(name):
+ with (folder/'S3_冠军的保质期/11_历史来源敏感性'/name).open(encoding='utf-8-sig',newline='') as file:
+  return list(csv.DictReader(file))
+
+fixed=csv_rows('固定队列三方案复算.csv')[0]
+restored=csv_rows('联会核验恢复队列.csv')[-1]
+samples=[('固定队列',fixed),('联会核验后恢复',restored)]
+interval_rows=[]
+interval_cards=[]
+for label,row in samples:
+ n=int(row['小项数'])
+ value,lo,hi=[float(row[key]) for key in ('后减前百分点','区间下限','区间上限')]
+ interval_rows.append((label,f'{n} 项',value,(lo,hi)))
+ interval_cards.append(f'<div><dt>{n} 项 · {label}</dt><dd><strong>{value:+.2f} 个百分点</strong><br>'
+                       f'95% 区间 [{lo:+.2f}, {hi:+.2f}]<br>{"区间跨零" if lo<=0<=hi else "区间全在零以下"}</dd></div>')
+dynasty_chart=s.find(id='dynasty-intervals')
+markup=comparison_figure('代表团卫冕率 · 后期减前期（百分点）',interval_rows,-18,3,
+                         '早段 1964—1976，后段 1996—2016。按小项成组计算 95% 区间，排除 1906。')
+chart=BeautifulSoup(markup,'html.parser').figure
+chart['id']='dynasty-intervals'
+dynasty_chart.replace_with(chart)
+pair_chart(chart,'<dl class="flagship-proof-readings">'+''.join(interval_cards)+'</dl>')
+chart.parent.insert_after(BeautifulSoup(
+    '<p><a href="S3_冠军的保质期/11_历史来源敏感性/联会核验恢复队列.csv" download>下载 53 项复算结果</a> · '
+    '<a href="#dynasty-same-size">核对原队列、来源和抽样方法</a></p>','html.parser'))
 out.write_text(str(s),'utf8')
 for p in presentation_html(delivery):
  if p==out:continue

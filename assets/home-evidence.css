@@ -1,0 +1,13 @@
+.home-rank-proof{box-sizing:border-box;min-width:0;width:min(100%,36rem);padding:clamp(12px,2vw,24px);background:#102830e8;color:#edf5f1;border:1px solid #b6d9d04d;border-radius:10px}
+.home-rank-proof p{font:inherit;font-size:clamp(.8rem,1vw,.95rem);margin:.45rem 0;line-height:1.5}
+.home-rank-proof a,.voyage-content .home-evidence-trail a{color:#f3d995}
+.home-rank-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.7rem;align-items:center}
+.home-rank-pair div{display:flex;flex-direction:column;font-size:clamp(.75rem,1vw,.95rem)}
+.home-rank-pair b{font-size:clamp(2rem,4vw,4rem);font-variant-numeric:tabular-nums;line-height:1.08;color:#bce6e0}
+.home-rank-controls,.home-evidence-trail{display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin:.6rem 0}
+.home-rank-controls button{min-height:38px;padding:.32rem .65rem;background:transparent;color:inherit;border:1px solid #b6d9d06b;border-radius:5px;cursor:pointer}
+.home-rank-controls button[aria-pressed=true]{background:#f3d995;color:#17272b}
+.home-evidence-trail{font-size:.85rem}
+.home-proof-fallback{padding:1.5rem 0}
+.voyage-rank-layout>.home-evidence-trail{grid-column:1/-1}
+@media(max-width:650px){.voyage-rank-layout>.home-rank-proof{margin-top:.65rem}.voyage-rank-layout>.home-evidence-trail{margin-top:.45rem}}
