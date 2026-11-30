@@ -80,3 +80,54 @@ html body.forecast-method-page #project-reading-policy { border-block-start: 0; 
 html body.forecast-method-page #legacy-scenarios:not([open]) { padding-block: 16px; }
 .forecast-method-page #forecast-same-unit > p { max-width: 76ch; }
 .forecast-method-page #forecast-same-unit .fc-scroll { max-inline-size: 100%; }
+
+/* Historical model comparison uses the same surface and accents as the method page. */
+html body.forecast-method-page {
+  --model-ink: #18353b;
+  --model-number: #245c63;
+  --model-selected: #245c63;
+  --model-selected-ink: #fff;
+}
+html body.forecast-method-page.xz-dark {
+  --model-ink: #e5efec;
+  --model-number: #a8d9d8;
+  --model-selected: #e3c48c;
+  --model-selected-ink: #202820;
+}
+.forecast-method-page .m-section { scroll-margin-top: 96px; }
+html body.forecast-method-page #legacy-scenarios .m-kpis article {
+  background: transparent !important;
+  border: 0 !important;
+  border-block: 1px solid var(--method-rule) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: clamp(12px, 2vw, 24px);
+}
+html body.forecast-method-page #legacy-scenarios .m-kpis strong {
+  color: var(--model-number) !important;
+  font-size: clamp(24px, 3.4vw, 48px);
+}
+html body.forecast-method-page #legacy-scenarios .m-tabs button {
+  background: transparent !important;
+  border: 1px solid var(--method-rule) !important;
+  color: var(--model-ink) !important;
+}
+html body.forecast-method-page #legacy-scenarios .m-tabs button[aria-selected="true"] {
+  background: var(--model-selected) !important;
+  color: var(--model-selected-ink) !important;
+}
+html body.forecast-method-page #legacy-scenarios :is(.m-panel,#m-boundary) {
+  background: transparent !important;
+  color: var(--model-ink) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+html body.forecast-method-page #legacy-scenarios .m-panel {
+  border: 0 !important;
+  border-block: 1px solid var(--method-rule) !important;
+  padding: clamp(16px, 3vw, 36px) 0;
+}
+html body.forecast-method-page #legacy-scenarios #m-boundary {
+  border-inline-start: 2px solid var(--method-accent) !important;
+  padding: 8px 16px;
+}

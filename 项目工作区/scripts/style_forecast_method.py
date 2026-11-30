@@ -21,7 +21,7 @@ hero.append(BeautifulSoup(
     'html.parser',
 ))
 soup.head.append(soup.new_tag('link', id='forecast-method-style', rel='stylesheet',
-                             href='../../共享组件/forecast-method.css?v=3'))
+                             href='../../共享组件/forecast-method.css?v=4'))
 # Keep the primary table and its historical uncertainty evidence together.
 for old in soup.select('#neutral-interval-reading'):
     old.decompose()
