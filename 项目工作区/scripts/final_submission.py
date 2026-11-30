@@ -360,7 +360,7 @@ p.save()
 # The editorial poster is generated from the submitted tables. Keep this call
 # after the legacy drawing block so future report rebuilds retain the final art.
 from runpy import run_path
-run_path(str(ROOT / '项目工作区/scripts/poster_zine.py'), run_name='__main__')
+run_path(str(ROOT / '项目工作区/scripts/poster_results_first.py'), run_name='__main__')
 
 for src in (report, poster):
     copy2(src, ROOT/"项目工作区/deliverables"/src.name)
