@@ -37,7 +37,7 @@ coverage = [r for r in read(T4/'16_预测区间时序核验/逐届覆盖与宽�
 pool = read(T4/'18_中性主榜区间冻结/冻结评分池.csv')
 
 c = canvas.Canvas(str(PDF), pagesize=A2, pageCompression=1)
-c.setTitle('百年圣火｜一张奖牌榜，取决于怎么数')
+c.setTitle('百年圣火｜从奖牌记录到可验证的预测')
 c.setAuthor('晓组织 · 燕山大学')
 
 def txt(value,x,y,size=17,color=INK,bold=False):
@@ -87,24 +87,30 @@ rect(0,0,W,395,INK)
 rect(M,59,74,5,HexColor('#E8BC79'))
 txt('百年圣火  /  数说奥运',M,99,20,HexColor('#E8BC79'),True)
 right('1896—2024 夏奥研究  ·  2028 条件预测',W-M,99,17,HexColor('#D1DFDA'))
-txt('一张奖牌榜，',M,195,69,WHITE,True)
-txt('取决于怎么数。',M,280,69,HexColor('#F0CF92'),True)
+txt('从奖牌记录',M,195,69,WHITE,True)
+txt('到可验证的预测',M,280,69,HexColor('#F0CF92'),True)
 txt('巴黎 2024  ·  西班牙',765,190,19,HexColor('#D1DFDA'),True)
 first,last=spain[0],spain[-1]
 txt(f'{first["小项榜名次"]} → {first["获奖行榜名次"]}',760,272,73,WHITE,True)
 txt('官方小项榜 → 运动员获奖记录榜',765,314,16,HexColor('#D1DFDA'))
-txt('从计数规则出发，检验主场、卫冕与奖牌预测。',M,351,21,HexColor('#D1DFDA'))
+txt('校准数据  →  读懂百年变化  →  检验解释  →  冻结预测',M,351,21,HexColor('#D1DFDA'))
 
-for x,value,label in [
-    (M,'252,565','原始参赛记录行'),
-    (415,'83.9% → 41.8%','1896 → 2024  ·  前五队获奖行份额'),
-    (805,'49.1% / 50.3%','巴黎女性参赛行占比 / 获奖行占比'),
-]:
-    txt(value,x,450,37,INK,True)
-    txt(label,x,484,15,MUTED)
+txt('任务一 · 数据体检',M,423,16,TEAL,True)
+txt('252,565 条原始参赛记录  /  核对 Q1–Q6，归一运动名称，区分获奖行与官方奖牌。',M+178,423,17,INK)
+txt('任务二 · 百年全景',M,458,16,TEAL,True)
+overview = [
+    ('83.9% → 41.8%', '前五队获奖行份额 · 1896→2024'),
+    ('13.05% → 12.17%', '美国获奖行份额 · 2016→2020'),
+    ('49.1% / 50.3% / 45.9%', '巴黎女性参赛行 / 获奖行 / 女子小项'),
+    ('−2 / 14 类', '运动净变化 / 更替 · 1900→1904'),
+]
+for i,(value,label) in enumerate(overview):
+    x=M+i*(W-2*M)/4
+    txt(value.replace('−','-'),x,496,20 if i==2 else 23,INK,True)
+    txt(label,x,519,13,MUTED)
 
-heading(M,544,'奖牌怎么数','剔除两个运动后，名次差缩小')
-heading(R,544,'表现跟谁比','巴西主场差值随参照改变')
+heading(M,553,'任务三 · 十专题 / 口径与机制','剔除两个运动后，名次差缩小')
+heading(R,553,'任务三 · 参照与反例','巴西主场差值随参照改变')
 txt('官方小项榜',M,654,16,MUTED,True)
 right('运动员获奖记录榜',M+CW,654,16,MUTED,True)
 x1,x2=M+52,M+CW-52
@@ -139,8 +145,8 @@ for i,(label,row) in enumerate(zip(('获奖行 · 同五队匹配','小项代理
 txt('0',brazil_zero-4,846,15,MUTED)
 para('差值单位为百分点。前两组固定原五支比较队；第三组改用历史小项代理的合成队。结果描述特定比较下的差值。',R,862,CW,17)
 
-heading(M,974,'优势能否延续','缩小队列后，区间仍跨零')
-heading(R,974,'预测如何验证','赛前冻结逐队预测区间')
+heading(M,974,'任务三 · 跨届可比性','缩小队列后，区间仍跨零')
+heading(R,974,'任务四 · 开放创作','赛前冻结逐队预测区间')
 left, width = M, CW
 loc=lambda v: left+(v+20)/24*width
 zero=loc(0)
@@ -177,7 +183,10 @@ c.setDash()
 txt('0%',R,1317,14,MUTED)
 txt('80% 目标',goal-32,1317,15,GOLD,True)
 right('100%',R+CW,1317,14,MUTED)
-para('上列为巴黎留出回测实测覆盖，使用 2012、2016 残差校准。2028 采用 1120 槽中性基准，80% 为名义目标；最终按赛后官方小项结果评分。',R,1351,CW,17)
+para('巴黎回测使用 2012、2016 残差校准。2028 中性基准总池为 1120 槽，80% 为名义目标。预测看板展示逐队区间，数据新闻解释假设。赛后按官方小项结果评分。',R,1351,CW,17)
+rect(M,1453,W-2*M,54,HexColor('#E5ECE3'))
+txt('我们怎样检验发现',M+15,1486,16,TEAL,True)
+txt('换计数、换参照、核对历史规则，再把预测和评分规则一起冻结。',M+198,1486,18,INK,True)
 
 line(M,1518,W-M,1518,TEAL,2)
 txt('数据与口径',M,1551,17,TEAL,True)
