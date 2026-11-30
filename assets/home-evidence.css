@@ -11,3 +11,36 @@
 .home-proof-fallback{padding:1.5rem 0}
 .voyage-rank-layout>.home-evidence-trail{grid-column:1/-1}
 @media(max-width:650px){.voyage-rank-layout>.home-rank-proof{margin-top:.65rem}.voyage-rank-layout>.home-evidence-trail{margin-top:.45rem}}
+
+/* Keep the ranking evidence compact within the voyage chapter. */
+.voyage-rank-layout > .home-rank-proof {
+  width: min(100%, 32rem);
+  padding: .9rem 0;
+  border: 0;
+  border-block: 1px solid #b6d9d04d;
+  border-radius: 0;
+  background: transparent;
+}
+html body .home-rank-proof > p {
+  margin: .35rem 0 !important;
+  padding: 0 !important;
+  font-size: .88rem !important;
+  line-height: 1.5 !important;
+}
+.home-rank-proof > p:first-child {
+  color: #b6cdc8;
+}
+.home-rank-pair {
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  margin-block: .65rem;
+}
+.home-rank-pair > div:last-child { text-align: right; }
+.home-rank-pair > span { color: #dfc68e; }
+.home-rank-proof > a {
+  display: inline-block;
+  margin-top: .5rem;
+  font-size: .85rem;
+  text-underline-offset: .25em;
+}
+.home-rank-controls button:focus-visible { outline: 2px solid #f3d995; outline-offset: 3px; }
+.voyage-rank-layout > .home-evidence-trail { margin-top: .7rem; row-gap: .4rem; }

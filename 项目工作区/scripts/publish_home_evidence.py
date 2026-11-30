@@ -53,7 +53,8 @@ if 'data-open-home-proof' not in text:
     text = text[:at]+cover_link+text[at:]
 text = text.replace('<section class="home-proof-fallback">','<section class="home-proof-fallback" id="home-proof">')
 if 'assets/home-evidence.css' not in text:
-    text=text.replace('</head>','<link rel="stylesheet" href="assets/home-evidence.css"></head>',1)
+    text=text.replace('</head>','<link rel="stylesheet" href="assets/home-evidence.css?v=2"></head>',1)
 if 'assets/home-evidence.js' not in text:
     text=text.replace('</body>','<script defer src="assets/home-evidence.js"></script></body>',1)
+text=text.replace('href="assets/home-evidence.css"','href="assets/home-evidence.css?v=2"')
 home.write_text(text,encoding='utf8')
