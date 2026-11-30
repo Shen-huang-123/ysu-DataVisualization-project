@@ -37,6 +37,14 @@ body_rows = ''.join(
     f"<td>{float(r['平均宽度']):.2f}</td></tr>"
     for r in rows
 )
+frozen = '../05_满分升级/18_中性主榜区间冻结'
+with (PAGE.parent/frozen/'2028中性主榜逐队区间.csv').open(encoding='utf-8-sig', newline='') as file:
+    predictions = list(csv.DictReader(file))
+frozen_rows = ''.join(
+    f"<tr><td>{r['主阅读基准名次']}</td><td>{r['NOC']}</td><td>{float(r['点估计']):.2f}</td>"
+    f"<td>{float(r['下限']):.2f}–{float(r['上限']):.2f}</td></tr>"
+    for r in predictions[:10]
+)
 reading = f"""
 <section id="neutral-interval-reading" aria-labelledby="neutral-interval-title">
 <h3 id="neutral-interval-title">从主榜到回测，再看区间覆盖</h3>
@@ -48,7 +56,11 @@ reading = f"""
 <table><caption>历史加权中性基准 · 逐届留出区间 · 平均宽度单位为槽</caption>
 <thead><tr><th scope="col">评估届次</th><th scope="col">区间方法</th><th scope="col">校准届次</th><th scope="col">评分组</th><th scope="col">覆盖</th><th scope="col">平均宽度</th></tr></thead>
 <tbody>{body_rows}</tbody></table></div></details>
-<p>2028 主榜当前报告条件点值。历史覆盖是样本外诊断，2028 区间还需单独冻结校准规则和逐队上下限。赛后用同一奖牌槽定义和预先固定的代表团评分池，分别报告全体与预测至少 5 槽组的覆盖率、平均宽度及点预测 MAE。</p>
+<h3>2028 中性主榜 · 冻结逐队区间</h3>
+<p>2026-11-30-v1 冻结了 {len(predictions)} 个代表团及其上下限。使用 2012、2016、2024 年同源留出误差，按赛前预测是否达到 5 槽分组。区间以 1120 槽的中性点估计为中心，名义覆盖目标为 80%，实际覆盖待赛后检验。</p>
+<table><caption>前十代表团 · 点估计与区间单位均为奖牌槽</caption>
+<thead><tr><th>名次</th><th>代表团代码</th><th>点估计</th><th>80% 目标区间</th></tr></thead><tbody>{frozen_rows}</tbody></table>
+<p><a href="{frozen}/2028中性主榜逐队区间.csv" download>下载完整逐队区间</a> · <a href="{frozen}/冻结评分池.csv" download>下载评分池</a> · <a href="{frozen}/冻结清单.json" download>下载参数与校验清单</a> · <a href="{frozen}/赛后评分协议.md" download>下载赛后评分协议</a></p>
 <p><a href="{relative}/逐届覆盖与宽度.csv" download>下载覆盖率数据</a> · <a href="{relative}/逐队区间与覆盖.csv" download>下载逐队区间</a></p>
 </section>
 """
