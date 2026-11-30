@@ -105,19 +105,38 @@ for x,value,label in [
 
 heading(M,544,'奖牌怎么数','剔除两个运动后，名次差缩小')
 heading(R,544,'表现跟谁比','巴西主场差值随参照改变')
-txt('比较情景',M,661,15,MUTED)
-right('小项榜 / 获奖行榜',M+CW,661,15,MUTED)
-for i,(label,row) in enumerate([('完整样本',first),('同时剔除足球和水球',last)]):
-    y=723+i*66
-    txt(label,M,y,19,INK,True)
-    right(f'{row["小项榜名次"]} → {row["获奖行榜名次"]}',M+CW,y,35,TEAL,True)
-    line(M,y+17,M+CW,y+17)
-para('两榜均按金、银、铜排序。团体小项按获奖成员逐人计行；每个情景均对全部代表团重排。',M,862,CW,17)
+txt('官方小项榜',M,654,16,MUTED,True)
+right('运动员获奖记录榜',M+CW,654,16,MUTED,True)
+x1,x2=M+52,M+CW-52
+rank_y=lambda rank: 672+7.4*(int(rank)-3)
+for x in (x1,x2):
+    line(x,672,x,824,RULE)
+for row,color in ((first,TEAL),(last,GOLD)):
+    left_rank,right_rank=(row[k] for k in ('小项榜名次','获奖行榜名次'))
+    a,b=rank_y(left_rank),rank_y(right_rank)
+    line(x1,a,x2,b,color,4)
+    dot(x1,a,6,color)
+    dot(x2,b,6,color)
+    right(left_rank,x1-14,a+6,20,color,True)
+    txt(right_rank,x2+14,b+6,20,color,True)
+txt('━ 完整样本',M,852,15,TEAL,True)
+txt('━ 同时剔除足球和水球',M+155,852,15,GOLD,True)
+para('两榜均按金、银、铜排序。团体小项按获奖成员逐人计行；每个情景均对全部代表团重排。',M,887,CW,17)
+brazil_axis=lambda value: R+220+(value+.16)/.51*(CW-220)
+brazil_zero=brazil_axis(0)
+c.setDash(3,4)
+line(brazil_zero,660,brazil_zero,823,MUTED,1.5)
+c.setDash()
 for i,(label,row) in enumerate(zip(('获奖行 · 同五队匹配','小项代理 · 同五队匹配','小项代理 · 合成对照'),brazil)):
-    y=681+i*55
-    txt(label,R,y,18,INK)
-    right(pp(row['差值百分点']),R+CW,y,26,TEAL if i<2 else GOLD,True)
-    line(R,y+14,R+CW,y+14)
+    y=685+i*57
+    value=float(row['差值百分点'])
+    end=brazil_axis(value)
+    col=TEAL if value>=0 else GOLD
+    txt(label,R,y+5,16,INK)
+    line(brazil_zero,y,end,y,col,6)
+    dot(end,y,5,col)
+    txt(pp(value),end+9,y+5 if value>=0 else y-11,16,col,True)
+txt('0',brazil_zero-4,846,15,MUTED)
 para('差值单位为百分点。前两组固定原五支比较队；第三组改用历史小项代理的合成队。结果描述特定比较下的差值。',R,862,CW,17)
 
 heading(M,974,'优势能否延续','缩小队列后，区间仍跨零')
@@ -143,12 +162,22 @@ for tick in (-20,-15,-10,-5,0):
 para('代表团同名小项卫冕率：1996—2016 减 1964—1976，单位为百分点。圆点为估计值，横线为 95% 区间，虚线为零。历史赛果与规则可比性分开核验。',M,1380,CW,17)
 txt(f'{len(pool)}',R,1143,69,TEAL,True)
 txt('代表团 · 冻结评分池',R+147,1137,20,INK,True)
+track_width=CW
+goal=R+track_width*.8
 for i,row in enumerate(coverage):
-    y=1211+i*55
-    txt('巴黎全体' if row['评估分组']=='全体' else '预测至少 5 槽组',R,y,19,INK)
-    right(f'{float(row["覆盖率"]):.1%}',R+CW,y,30,TEAL,True)
-    line(R,y+15,R+CW,y+15)
-para('上列为巴黎留出回测实测覆盖，使用 2012、2016 残差校准。2028 采用 1120 槽中性基准，80% 为名义目标；最终按赛后官方小项结果评分。',R,1338,CW,17)
+    y=1196+i*65
+    rate=float(row['覆盖率'])
+    txt('巴黎全体' if row['评估分组']=='全体' else '预测至少 5 槽组',R,y,18,INK)
+    right(f'{rate:.1%}',R+CW,y,24,TEAL,True)
+    rect(R,y+10,track_width,10,HexColor('#DDE5DC'))
+    rect(R,y+10,track_width*rate,10,TEAL)
+c.setDash(3,3)
+line(goal,1203,goal,1290,GOLD,2)
+c.setDash()
+txt('0%',R,1317,14,MUTED)
+txt('80% 目标',goal-32,1317,15,GOLD,True)
+right('100%',R+CW,1317,14,MUTED)
+para('上列为巴黎留出回测实测覆盖，使用 2012、2016 残差校准。2028 采用 1120 槽中性基准，80% 为名义目标；最终按赛后官方小项结果评分。',R,1351,CW,17)
 
 line(M,1518,W-M,1518,TEAL,2)
 txt('数据与口径',M,1551,17,TEAL,True)
