@@ -57,7 +57,9 @@ html body.forecast-method-page :is(#project-reading-policy,#legacy-scenarios,#fo
   scroll-margin-top: 90px;
 }
 html body.forecast-method-page > :is(#forecast-same-unit,#project-model-audit) {
-  margin-inline: var(--method-inset);
+  width: auto !important;
+  margin-inline: 0 !important;
+  padding-inline: var(--method-inset) !important;
 }
 html body.forecast-method-page #project-reading-policy { border-block-start: 0; }
 .forecast-method-page :is(#project-reading-policy,#forecast-same-unit,#project-model-audit) h2 {
@@ -74,3 +76,7 @@ html body.forecast-method-page #project-reading-policy { border-block-start: 0; 
   }
   .forecast-method-page .method-jumps { gap: 4px 18px; }
 }
+
+html body.forecast-method-page #legacy-scenarios:not([open]) { padding-block: 16px; }
+.forecast-method-page #forecast-same-unit > p { max-width: 76ch; }
+.forecast-method-page #forecast-same-unit .fc-scroll { max-inline-size: 100%; }

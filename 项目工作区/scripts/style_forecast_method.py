@@ -20,5 +20,5 @@ hero.append(BeautifulSoup(
     'html.parser',
 ))
 soup.head.append(soup.new_tag('link', id='forecast-method-style', rel='stylesheet',
-                             href='../../共享组件/forecast-method.css?v=1'))
+                             href='../../共享组件/forecast-method.css?v=2'))
 PAGE.write_text(str(soup), encoding='utf8')
