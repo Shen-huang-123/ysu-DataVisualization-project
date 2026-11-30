@@ -1,4 +1,5 @@
 """Apply the task-entry style after forecast page generation."""
+import csv
 from pathlib import Path
 from bs4 import BeautifulSoup
 
@@ -21,4 +22,34 @@ hero.append(BeautifulSoup(
 ))
 soup.head.append(soup.new_tag('link', id='forecast-method-style', rel='stylesheet',
                              href='../../共享组件/forecast-method.css?v=3'))
+# Keep the primary table and its historical uncertainty evidence together.
+for old in soup.select('#neutral-interval-reading'):
+    old.decompose()
+relative = '../05_满分升级/16_预测区间时序核验'
+coverage = PAGE.parent / relative / '逐届覆盖与宽度.csv'
+with coverage.open(encoding='utf-8-sig', newline='') as file:
+    rows = [row for row in csv.DictReader(file) if row['模型'] == '历史加权基线']
+assert len(rows) == 16
+body_rows = ''.join(
+    f"<tr><td>{r['评估届次']}</td><td>{r['区间方法']}</td><td>{r['校准届次']}</td>"
+    f"<td>{r['评估分组']}</td><td>{r['覆盖队数']}/{r['评分队数']}（{float(r['覆盖率']):.1%}）</td>"
+    f"<td>{float(r['平均宽度']):.2f}</td></tr>"
+    for r in rows
+)
+reading = f"""
+<section id="neutral-interval-reading" aria-labelledby="neutral-interval-title">
+<h3 id="neutral-interval-title">从主榜到回测，再看区间覆盖</h3>
+<p>上方 2028 主榜采用历史加权中性基准，条件总池为 1120 个奖牌槽。先用同口径留出回测核对点预测误差，再看同一类基准的历史区间是否罩住实际结果。</p>
+<p><a href="#project-model-audit">查看同口径逐折点预测误差</a> · <a href="{relative}/index.html">查看区间验证与逐队结果</a></p>
+<p>目标覆盖率为 80%。以 2012、2016 年误差校准后，巴黎 2024 全体覆盖率由统一半宽的 <strong>75.9%</strong> 变为分组的 <strong>75.5%</strong>。预测至少 5 槽组从 <strong>32.6%</strong> 升到 <strong>72.1%</strong>，平均宽度从 3.72 槽增至 13.64 槽。</p>
+<details><summary>展开逐届覆盖率与平均宽度</summary>
+<div style="overflow-x:auto" tabindex="0" role="region" aria-label="逐届区间覆盖表">
+<table><caption>历史加权中性基准 · 逐届留出区间 · 平均宽度单位为槽</caption>
+<thead><tr><th scope="col">评估届次</th><th scope="col">区间方法</th><th scope="col">校准届次</th><th scope="col">评分组</th><th scope="col">覆盖</th><th scope="col">平均宽度</th></tr></thead>
+<tbody>{body_rows}</tbody></table></div></details>
+<p>2028 主榜当前报告条件点值。历史覆盖是样本外诊断，2028 区间还需单独冻结校准规则和逐队上下限。赛后用同一奖牌槽定义和预先固定的代表团评分池，分别报告全体与预测至少 5 槽组的覆盖率、平均宽度及点预测 MAE。</p>
+<p><a href="{relative}/逐届覆盖与宽度.csv" download>下载覆盖率数据</a> · <a href="{relative}/逐队区间与覆盖.csv" download>下载逐队区间</a></p>
+</section>
+"""
+soup.select_one('#project-reading-policy').append(BeautifulSoup(reading, 'html.parser'))
 PAGE.write_text(str(soup), encoding='utf8')
