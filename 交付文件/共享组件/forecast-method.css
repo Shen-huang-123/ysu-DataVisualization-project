@@ -131,3 +131,29 @@ html body.forecast-method-page #legacy-scenarios #m-boundary {
   border-inline-start: 2px solid var(--method-accent) !important;
   padding: 8px 16px;
 }
+html body.forecast-method-page #legacy-scenarios #验证 .m-grid article {
+  background: transparent !important;
+  border: 0 !important;
+  border-block-start: 1px solid var(--method-rule) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 1rem 0;
+}
+.forecast-method-page #验证 .m-grid { margin-bottom: 1.5rem; }
+.forecast-method-page #验证 .m-figures { gap: clamp(16px, 3vw, 36px); align-items: start; }
+.forecast-method-page #验证 .method-validation-figure { margin: 0; min-width: 0; }
+html body.forecast-method-page #验证 img.chart-surface {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply !important;
+}
+html body.forecast-method-page.xz-dark #验证 img.chart-surface {
+  mix-blend-mode: screen !important;
+}
+.forecast-method-page #验证 figcaption {
+  padding: .75rem 0;
+  border-block-end: 1px solid var(--method-rule);
+  color: var(--model-ink);
+  font-size: .9rem;
+}
