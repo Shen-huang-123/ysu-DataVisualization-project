@@ -163,3 +163,44 @@ html body.forecast-method-page.xz-dark #验证 .method-validation-figure .valida
   color: var(--model-ink);
   font-size: .9rem;
 }
+
+/* Keep the archived blend and validation protocol on the page surface. */
+html body.forecast-method-page #legacy-scenarios .m-formula {
+  gap: 0 clamp(16px, 3vw, 40px);
+}
+html body.forecast-method-page #legacy-scenarios .m-formula > div,
+html body.forecast-method-page #legacy-scenarios .m-grid > article {
+  background: transparent !important;
+  border: 0 !important;
+  border-block-start: 1px solid var(--method-rule) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--model-ink) !important;
+  padding: 1rem 0;
+}
+html body.forecast-method-page #legacy-scenarios .m-formula b {
+  color: var(--model-number) !important;
+  font-size: clamp(1.75rem, 3vw, 2.85rem);
+}
+html body.forecast-method-page #legacy-scenarios .m-note {
+  background: transparent !important;
+  color: var(--model-ink) !important;
+  border-inline-start: 2px solid var(--method-accent) !important;
+  padding: 8px 16px;
+}
+html body.forecast-method-page #legacy-scenarios .m-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 6px 14px;
+  background: transparent !important;
+  border: 1px solid var(--method-rule) !important;
+  border-radius: 6px;
+  color: var(--method-accent) !important;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+html body.forecast-method-page #legacy-scenarios .m-links a:is(:hover,:focus-visible) {
+  border-color: currentColor !important;
+}
