@@ -45,7 +45,8 @@ manifest = {
     '半宽':'组内绝对残差第 ceil(0.8*(n+1)) 小，点值加减半宽，下限截为0',
     '评分代表团数':len(results),'组参数':groups,
     '选样':'采用主榜同源的三折回放。东京为单列补充回放，不并入此版冻结。',
-    'sha256':{str(p.relative_to(root).as_posix()):sha256(p.read_bytes()).hexdigest()
+    '哈希口径':'CSV 换行归一为 LF，保留 BOM 与其他字节。',
+    'sha256':{str(p.relative_to(root).as_posix()):sha256(p.read_bytes().replace(bytes([13, 10]), bytes([10]))).hexdigest()
               for p in [board,errors,*[out/name for name in files]]},
 }
 (out/'冻结清单.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
