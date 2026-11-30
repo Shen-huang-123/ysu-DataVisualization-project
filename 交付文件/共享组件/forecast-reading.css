@@ -33,3 +33,16 @@ html[data-supp-theme=dark] body.supplement-reading.forecast-source-page:has(#pro
 html body.forecast-source-page::before,
 html body.forecast-source-page::after,
 html body.forecast-source-page>:is(.oa-world,.ed-particles){display:none!important}
+/* Dashboard cover sits behind the fixed navigation. */
+html body.ip-forecast.photo-editorial:has(> header.photo-editorial-hero) {
+  padding-top: 0 !important;
+}
+html body.ip-forecast.photo-editorial > header.photo-editorial-hero {
+  box-sizing: border-box;
+  margin-top: 0 !important;
+  height: auto !important;
+  min-height: 100svh !important;
+  max-height: none !important;
+  padding-top: clamp(90px, 13svh, 160px) !important;
+  background-size: cover !important;
+}
