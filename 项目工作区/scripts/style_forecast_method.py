@@ -1,6 +1,7 @@
 """Apply the task-entry style after forecast page generation."""
 import csv
 import re
+import markdown
 from pathlib import Path
 from bs4 import BeautifulSoup
 
@@ -60,7 +61,7 @@ reading = f"""
 <p>2026-11-30-v1 冻结了 {len(predictions)} 个代表团及其上下限。使用 2012、2016、2024 年同源留出误差，按赛前预测是否达到 5 槽分组。区间以 1120 槽的中性点估计为中心，名义覆盖目标为 80%，实际覆盖待赛后检验。</p>
 <table><caption>前十代表团 · 点估计与区间单位均为奖牌槽</caption>
 <thead><tr><th>名次</th><th>代表团代码</th><th>点估计</th><th>80% 目标区间</th></tr></thead><tbody>{frozen_rows}</tbody></table>
-<p><a href="{frozen}/2028中性主榜逐队区间.csv" download>下载完整逐队区间</a> · <a href="{frozen}/冻结评分池.csv" download>下载评分池</a> · <a href="{frozen}/冻结清单.json" download>下载参数与校验清单</a> · <a href="{frozen}/赛后评分协议.md" download>下载赛后评分协议</a></p>
+<p><a href="{frozen}/2028中性主榜逐队区间.csv" download>下载完整逐队区间</a> · <a href="{frozen}/冻结评分池.csv" download>下载评分池</a> · <a href="{frozen}/冻结清单.json" download>下载参数与校验清单</a> · <a href="{frozen}/赛后评分协议.html">阅读赛后评分协议</a></p>
 <p><a href="{relative}/逐届覆盖与宽度.csv" download>下载覆盖率数据</a> · <a href="{relative}/逐队区间与覆盖.csv" download>下载逐队区间</a></p>
 </section>
 """
@@ -103,3 +104,28 @@ particles = entry_js[entry_js.index('const colors='):entry_js.index('for(const h
 script.string = "(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;"+particles+"})();"
 soup.body.append(script)
 PAGE.write_text(str(soup), encoding='utf8')
+
+protocol = PAGE.parent/frozen/'赛后评分协议.md'
+article = markdown.markdown(protocol.read_text(encoding='utf8'))
+protocol.with_suffix('.html').write_text(f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2028 中性主榜区间冻结与赛后评分协议</title>
+<style>
+:root{{color-scheme:light dark;--paper:#f5f1e8;--ink:#18353b;--link:#245c63;--line:#bac6c1}}
+@media(prefers-color-scheme:dark){{:root{{--paper:#0b1d24;--ink:#e5efec;--link:#e3c48c;--line:#485c65}}}}
+body{{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.85 "Microsoft YaHei",system-ui,sans-serif}}
+main{{max-width:52rem;margin:auto;padding:clamp(24px,6vw,72px) 24px}}
+h1{{font-size:clamp(1.7rem,4vw,2.8rem);line-height:1.25;margin:1.5rem 0}}
+p{{overflow-wrap:anywhere}} a{{color:var(--link);text-underline-offset:.22em}}
+nav,footer{{padding-block:.8rem;border-block:1px solid var(--line)}}
+footer{{display:flex;gap:.6rem 1.4rem;flex-wrap:wrap;margin-top:2rem}}
+</style></head><body><main>
+<nav><a href="../../02_2028洛杉矶预测/index.html#neutral-interval-reading">← 返回中性主榜与区间</a></nav>
+<article>{article}</article>
+<footer><a href="2028中性主榜逐队区间.csv" download>下载逐队区间</a>
+<a href="冻结评分池.csv" download>下载冻结评分池</a>
+<a href="冻结清单.json" download>下载校验清单</a>
+<a href="赛后评分协议.md" download>下载 Markdown 原文</a></footer>
+</main></body></html>
+""", encoding='utf8')

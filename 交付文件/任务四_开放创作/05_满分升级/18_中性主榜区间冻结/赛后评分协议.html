@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2028 中性主榜区间冻结与赛后评分协议</title>
+<style>
+:root{color-scheme:light dark;--paper:#f5f1e8;--ink:#18353b;--link:#245c63;--line:#bac6c1}
+@media(prefers-color-scheme:dark){:root{--paper:#0b1d24;--ink:#e5efec;--link:#e3c48c;--line:#485c65}}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.85 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:52rem;margin:auto;padding:clamp(24px,6vw,72px) 24px}
+h1{font-size:clamp(1.7rem,4vw,2.8rem);line-height:1.25;margin:1.5rem 0}
+p{overflow-wrap:anywhere} a{color:var(--link);text-underline-offset:.22em}
+nav,footer{padding-block:.8rem;border-block:1px solid var(--line)}
+footer{display:flex;gap:.6rem 1.4rem;flex-wrap:wrap;margin-top:2rem}
+</style></head><body><main>
+<nav><a href="../../02_2028洛杉矶预测/index.html#neutral-interval-reading">← 返回中性主榜与区间</a></nav>
+<article><h1>2028 中性主榜区间冻结与赛后评分协议</h1>
+<p>版本 2026-11-30-v1。条件总池 1120 槽，沿用中性主榜的点值、代表团代码与排名。历史回放用小项二次来源和仅此前届次筛选，取 2012、2016、2024 年历史加权基线的绝对误差。东京补充回放单列。按赛前预测是否至少 5 槽分组，半宽取本组从小到大第 ⌈0.8(n+1)⌉ 个绝对误差。点值加减半宽，下限截在零。</p>
+<p>巴黎 2024 使用更早残差校准时，分组区间覆盖全体 75.5%，预测至少 5 槽组 72.1%。80% 是名义目标，2028 实测覆盖待验证。代表团区间独立读数，上下限无需合计为总池。</p>
+<p>赛后采用官方最终小项颁奖结果，每个奖牌名次计一槽。团体奖牌计一次，同一代表团有多笔独立奖牌时逐笔计。结果归档注明抽取日期及来源。依据《冻结评分池.csv》以 NOC 左连接实际奖牌槽，完整结果确认无获奖的冻结队记零，来源缺失或身份有歧义的队记待核，单列原因并公布完整分母与已评分分母。池外代表团、身份变更及实际总池与 1120 的差异分别列出。</p>
+<p>用未舍入的点估计和区间闭端点评分。对全体和赛前预测至少 5 槽组分别报告覆盖队数、评分队数、覆盖率、平均宽度和点值 MAE。沿用冻结的预测与分组，逐队表、校准残差、半宽及输入输出哈希随本协议交付。</p>
+<p>复现命令为 <code>py 项目工作区/scripts/freeze_neutral_forecast_intervals.py</code>，然后运行 <code>py 项目工作区/scripts/style_forecast_method.py</code>。</p></article>
+<footer><a href="2028中性主榜逐队区间.csv" download>下载逐队区间</a>
+<a href="冻结评分池.csv" download>下载冻结评分池</a>
+<a href="冻结清单.json" download>下载校验清单</a>
+<a href="赛后评分协议.md" download>下载 Markdown 原文</a></footer>
+</main></body></html>
