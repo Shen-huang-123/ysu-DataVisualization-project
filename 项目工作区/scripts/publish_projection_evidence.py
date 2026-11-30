@@ -40,8 +40,12 @@ spain=pd.read_csv(t3/'S2_口径的魔力/02_数据表/S2_西班牙足球水球�
 brazil=pd.read_csv(t3/'S1_东道主效应/01_来源与口径敏感性/巴西固定比较队三组核验.csv')
 def table(headers,rows):
     return '<table><thead><tr>'+''.join(f'<th scope="col">{escape(str(x))}</th>' for x in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{escape(str(x))}</td>' for x in row)+'</tr>' for row in rows)+'</tbody></table>'
+chapters = [('spain','西班牙排名'),('brazil','巴西对照'),('dynasty','冠军延续'),('coverage','预测覆盖')]
 def panel(title,content,caption):
-    return f'<section><h2>{title}</h2>{content}<p class="caption">{caption}</p></section>'
+    anchor,label = chapters[len(panels)]
+    if content.startswith('<table>'):
+        content = f'<div class="table-scroll" role="region" tabindex="0" aria-label="{label}数据表">{content}</div>'
+    return f'<section id="{anchor}"><p class="chapter-label">{label}</p><h2>{title}</h2>{content}<p class="caption">{caption}</p></section>'
 panels=[]
 panels.append(panel('换一种计数，西班牙名次就会重排',
  table(['巴黎 2024 情景','官方小项榜','运动员获奖记录榜'],
@@ -70,7 +74,36 @@ td:last-child,strong,a{color:#f0cf8c}a{text-underline-offset:.2em}.caption{color
 .interval{list-style:none;padding:0}.interval li{margin:1em 0}.interval span{margin-left:1em}.track{height:1.05em;position:relative;margin-top:.22em;background:#ffffff14}
 .track:after{content:'';position:absolute;left:83.333%;top:0;bottom:0;border-left:2px dashed currentColor}.track i,.track b{position:absolute;top:50%;background:#8bd3d2;transform:translateY(-50%)}.track i{height:4px}.track b{height:.56em;width:.56em;border-radius:100%;margin-left:-.28em}
 @media(max-width:600px){th,td{font-size:.78em;padding:.4em .2em}.interval span{display:block;margin:0}}@media print{body{background:white;color:#142a31}main{padding:0}section{break-before:page;min-height:0}section:first-of-type{break-before:auto}a,td:last-child,strong,.caption{color:#194c54}.track i,.track b{background:#194c54;print-color-adjust:exact}}"""
-html=f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>答辩读图与数据复核</title><style>{style}</style><main><h1>答辩读图与数据复核</h1>'+''.join(panels)+f'<h2>历史小项规则核验来源</h2><ul>{sources}</ul><p>资格断点检验只针对本轮查到的两条规则。其他历史系列的可比性仍待逐届核对。</p><p><a href="../任务三_专题深挖/S3_冠军的保质期/11_历史来源敏感性/联会恢复系列规则核验.csv">下载规则核验表</a> · <a href="../任务三_专题深挖/S3_冠军的保质期/11_历史来源敏感性/已核规则断点敏感性.csv">下载区间复算表</a> · <a href="../任务四_开放创作/02_2028洛杉矶预测/index.html#neutral-interval-reading">查看预测与历史覆盖</a></p><h2>A2 海报检查</h2><p>任务二海报为 420 × 594 毫米。电子样张中已核对 A–D 区的标题、坐标与图注布局；提取到的最小矢量文字字号为 11.5 点。纸张实印及后排观看仍待现场确认。</p><p><a href="../任务二_百年全景/01_报告与说明/任务二_百年奥运全景_A2海报.pdf">打开任务二 A2 海报</a></p></main></html>'
+navigation = ''.join(f'<a href="#{anchor}">{label}</a>' for anchor,label in chapters)
+hero = ('<header class="defense-hero"><a class="back" href="00_先看这里.html">← 返回提交导览</a>'
+        '<p class="chapter-label">百年圣火 · 答辩材料</p><h1>答辩读图<br><em>与数据复核</em></h1>'
+        '<nav aria-label="读图章节">'+navigation+'</nav></header>')
+style += """
+:root{--gold:#f0cf8c;--line:#9db9b345;--muted:#bfd3cf}
+body{background:radial-gradient(ellipse at 95% 0%,#264344 0%,transparent 36rem),#0b1d24;color:#eff5f2}
+main{padding:clamp(20px,5vw,84px)}
+.defense-hero{padding:0 0 clamp(48px,8vw,112px);position:relative}
+.defense-hero h1{font-size:clamp(3rem,8vw,8rem);letter-spacing:-.06em;margin:.18em 0 .35em}
+.defense-hero em{font-style:normal;color:var(--gold)}
+.back{font-size:.8em;color:var(--muted)}
+.chapter-label{font-size:.74em;font-weight:700;letter-spacing:.12em;color:var(--gold);margin:0 0 .7em}
+.defense-hero .chapter-label{margin-top:clamp(24px,6vw,90px)}
+.defense-hero nav{display:flex;gap:.6rem 1.5rem;flex-wrap:wrap}
+.defense-hero nav a{padding:.5em 0;border-bottom:1px solid var(--line);text-decoration:none}
+a:hover,a:focus-visible{color:#fff3cb}
+section{border-top:1px solid var(--line);min-height:0;padding:clamp(34px,6vw,86px) 0;scroll-margin-top:1.25rem}
+section h2{margin:0 0 .75em}
+.table-scroll{overflow-x:auto;max-width:100%;outline-offset:4px}
+table{table-layout:auto;font-variant-numeric:tabular-nums}
+th,td{border-color:var(--line)}
+th{color:var(--muted);font-size:.8em;font-weight:600}
+td:last-child{font-weight:700}td:last-child, .interval span{font-variant-numeric:tabular-nums}
+.caption{max-width:76ch;margin-top:1.1em;color:var(--muted)}
+.interval li{padding:.35em 0}.track{border-radius:4px}
+@media(max-width:620px){th,td{font-size:.9em;padding:.55em .42em} .table-scroll table{min-width:31rem}}
+@media print{body{background:white;color:#142a31}.defense-hero{padding-bottom:.5rem}.defense-hero h1{font-size:32pt}.defense-hero nav,.back{display:none}.defense-hero em,.chapter-label,th,.caption{color:#194c54}section{padding:1rem 0}.table-scroll{overflow:visible}.table-scroll table{min-width:0}}
+"""
+html=f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>答辩读图与数据复核</title><style>{style}</style><main>{hero}'+''.join(panels)+f'<h2>历史小项规则核验来源</h2><ul>{sources}</ul><p>资格断点检验只针对本轮查到的两条规则。其他历史系列的可比性仍待逐届核对。</p><p><a href="../任务三_专题深挖/S3_冠军的保质期/11_历史来源敏感性/联会恢复系列规则核验.csv">下载规则核验表</a> · <a href="../任务三_专题深挖/S3_冠军的保质期/11_历史来源敏感性/已核规则断点敏感性.csv">下载区间复算表</a> · <a href="../任务四_开放创作/02_2028洛杉矶预测/index.html#neutral-interval-reading">查看预测与历史覆盖</a></p><h2>A2 海报检查</h2><p>任务二海报为 420 × 594 毫米。电子样张中已核对 A–D 区的标题、坐标与图注布局；提取到的最小矢量文字字号为 11.5 点。纸张实印及后排观看仍待现场确认。</p><p><a href="../任务二_百年全景/01_报告与说明/任务二_百年奥运全景_A2海报.pdf">打开任务二 A2 海报</a></p></main></html>'
 (out/'答辩读图与数据复核.html').write_text(html,encoding='utf8')
 
 portal=out/'00_先看这里.html'
