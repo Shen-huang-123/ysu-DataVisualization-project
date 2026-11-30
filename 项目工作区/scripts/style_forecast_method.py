@@ -21,7 +21,7 @@ hero.append(BeautifulSoup(
     'html.parser',
 ))
 soup.head.append(soup.new_tag('link', id='forecast-method-style', rel='stylesheet',
-                             href='../../共享组件/forecast-method.css?v=5'))
+                             href='../../共享组件/forecast-method.css?v=6'))
 # Keep the primary table and its historical uncertainty evidence together.
 for old in soup.select('#neutral-interval-reading'):
     old.decompose()
@@ -53,13 +53,16 @@ reading = f"""
 """
 soup.select_one('#project-reading-policy').append(BeautifulSoup(reading, 'html.parser'))
 validation = soup.find(id='验证')
-for img, caption in zip(validation.select('.m-figures > img'), (
-    '历史基线回测 · 对角线表示预测值等于实际值',
-    '历史基线情景 · 2028 点值与 80% 参考区间',
+for item, (key, caption) in zip(validation.select('.m-figures > *'), (
+    ('scatter', '历史基线回测 · 实际获奖至少 2 枚的代表团 · 虚线表示预测等于实际'),
+    ('interval', '历史基线情景 · 蓝点为 2028 点估计，横线为 80% 参考区间'),
 )):
     figure = soup.new_tag('figure', attrs={'class': 'method-validation-figure'})
-    img.wrap(figure)
+    for theme in ('light', 'dark'):
+        figure.append(soup.new_tag('img', src=f'核心图表/validation-{key}-{theme}.png',
+                                   alt=caption, attrs={'class': f'validation-{theme}'}))
     label = soup.new_tag('figcaption')
     label.string = caption
     figure.append(label)
+    item.replace_with(figure)
 PAGE.write_text(str(soup), encoding='utf8')
