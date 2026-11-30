@@ -4,14 +4,16 @@ html body.forecast-method-page {
   --method-inset: clamp(20px, 6vw, 110px);
   --method-rule: #24434a38;
   --method-accent: #245c63;
-  --method-paper: #f4f5ef;
-  background: radial-gradient(ellipse at 92% 45vh, #e2ebdf, transparent 55%), var(--method-paper) !important;
+  --method-paper: #f5f1e8;
+  background-color: var(--method-paper) !important;
+  background-image: none !important;
 }
 html body.forecast-method-page.xz-dark {
   --method-rule: #d6e7e13b;
   --method-accent: #e4c590;
-  --method-paper: #142129;
-  background: radial-gradient(ellipse at 92% 45vh, #243238, transparent 55%), var(--method-paper) !important;
+  --method-paper: #0b1d24;
+  background-color: var(--method-paper) !important;
+  background-image: none !important;
 }
 html body.forecast-method-page > header.m-hero {
   box-sizing: border-box;

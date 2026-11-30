@@ -1,5 +1,6 @@
 """Apply the task-entry style after forecast page generation."""
 import csv
+import re
 from pathlib import Path
 from bs4 import BeautifulSoup
 
@@ -21,7 +22,7 @@ hero.append(BeautifulSoup(
     'html.parser',
 ))
 soup.head.append(soup.new_tag('link', id='forecast-method-style', rel='stylesheet',
-                             href='../../共享组件/forecast-method.css?v=7'))
+                             href='../../共享组件/forecast-method.css?v=8'))
 # Keep the primary table and its historical uncertainty evidence together.
 for old in soup.select('#neutral-interval-reading'):
     old.decompose()
@@ -65,4 +66,28 @@ for item, (key, caption) in zip(validation.select('.m-figures > *'), (
     label.string = caption
     figure.append(label)
     item.replace_with(figure)
+# Inherit the task entrance particle rules and motion curve at build time.
+entry = BeautifulSoup((PAGE.parent.parent/'index.html').read_text(encoding='utf8'), 'html.parser')
+entry_css = entry.select_one('#olympic-editorial-style').get_text()
+entry_js = entry.select_one('#olympic-editorial-script').get_text()
+for old in soup.select('#forecast-entry-motion-style, #forecast-entry-motion'):
+    old.decompose()
+motion = soup.new_tag('style', id='forecast-entry-motion-style')
+motion.string = '\n'.join(re.findall(
+    r'(?m)^(?:\.ed-particles?[^{}]*\{[^{}]*\}|@keyframes ed-fall[^\n]*)', entry_css
+)) + """
+@media(max-width:800px){.ed-particle:nth-child(n+13){display:none}.ed-particles{opacity:.46}}
+@media(prefers-reduced-motion:reduce){.ed-particles{display:none!important}}
+@media(prefers-reduced-motion:no-preference){
+  .forecast-method-page .m-hero > :is(.m-eyebrow,h1,.m-lead,.method-jumps){
+    animation:forecast-entry-in .7s cubic-bezier(.22,1,.36,1) both;
+  }
+}
+@keyframes forecast-entry-in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+"""
+soup.head.append(motion)
+script = soup.new_tag('script', id='forecast-entry-motion')
+particles = entry_js[entry_js.index('const colors='):entry_js.index('for(const hero of document.querySelectorAll')]
+script.string = "(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;"+particles+"})();"
+soup.body.append(script)
 PAGE.write_text(str(soup), encoding='utf8')
