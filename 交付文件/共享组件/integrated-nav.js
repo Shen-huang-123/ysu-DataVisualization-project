@@ -2,7 +2,31 @@
 (()=>{
  const nav=document.getElementById('xz-nav');if(!nav)return;
  const menuRoot=document.getElementById('xz-menu');
- if(menuRoot){menuRoot.classList.remove('formal-entry');menuRoot.querySelectorAll('a').forEach((a,i)=>{if(a.querySelector('.menu-task-title'))return;const text=[...a.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();[...a.childNodes].filter(n=>n.nodeType===3).forEach(n=>n.remove());const number=document.createElement('span'),title=document.createElement('span');number.className='menu-task-number';number.textContent=String(i).padStart(2,'0');title.className='menu-task-title';title.textContent=text;a.prepend(number,title)})}
+ if(menuRoot){
+  const deliveryRoot=new URL('../',document.currentScript.src);
+  const entries=[
+   ['作品总入口/index.html','实验室','五个实验室，自由探索'],
+   ['任务一_数据体检/index.html','数据体检室','质量检查与统计口径'],
+   ['任务二_百年全景/05_交互总览/index.html','百年全景','届次、性别、项目联动'],
+   ['任务三_专题深挖/统一中文入口/index.html','专题深挖','口径、王朝与主场'],
+   ['任务四_开放创作/index.html','洛杉矶2028','预测与数据新闻']
+  ];
+  const heading=document.createElement('h2');
+  heading.textContent='探索全部作品';
+  menuRoot.classList.remove('formal-entry');
+  menuRoot.replaceChildren(heading,...entries.map(([path,label,summary],index)=>{
+   const link=document.createElement('a');
+   link.href=new URL(path,deliveryRoot).href;
+   const number=document.createElement('span'),title=document.createElement('span'),description=document.createElement('small');
+   number.className='menu-task-number';
+   number.textContent=String(index).padStart(2,'0');
+   title.className='menu-task-title';
+   title.textContent=label;
+   description.textContent=summary;
+   link.append(number,title,description);
+   return link;
+  }));
+ }
  const hero=document.querySelector('header.photo-editorial-hero,header.hero,.image-stage,body.host-topic>header,body.legends-topic>header,body.geopolitics-topic>header,body.women-topic>header,body.vanished-topic>header');let pending=false;
  function update(){
   pending=false;const rect=hero?.getBoundingClientRect(),navRect=nav.getBoundingClientRect();
