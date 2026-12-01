@@ -93,3 +93,15 @@ html body #xz-nav#xz-nav>.xz-brand{padding:0!important;min-height:44px;display:i
 /* Four task title photographs extend behind the fixed navigation. */
 html body.ed-entry.narrative-module:is(.narrative-audit,.narrative-panorama,.narrative-stories,.narrative-future){padding-top:0!important;margin-top:0!important;border-top:0!important}
 html body.ed-entry.narrative-module:is(.narrative-audit,.narrative-panorama,.narrative-stories,.narrative-future)>header{margin-top:0!important;border-top:0!important;padding-top:max(128px,env(safe-area-inset-top))!important}
+
+
+/* The directory settles as a single panel so links remain immediately usable. */
+@media (prefers-reduced-motion:no-preference){
+  html body #xz-menu#xz-menu:not([hidden]){
+    animation:work-directory-enter 220ms cubic-bezier(.2,.7,.2,1) both;
+  }
+}
+@keyframes work-directory-enter{
+  from{opacity:0;transform:translateY(-6px)}
+  to{opacity:1;transform:translateY(0)}
+}
