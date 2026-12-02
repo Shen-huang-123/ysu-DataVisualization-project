@@ -19,6 +19,47 @@ TASK2_DETAILS = {
     '生命周期分解显示': '图 D1 回答一届设置了多少小项，图 D2 回答归一后的体育大类如何更替。以相邻有记录的奥运届次为比较窗口，首次出现记为新增，历史上出现过且上一届缺席的项目本届出现时记为重返，本届出现而下一届缺席时记为本届后退出。检验个别项目时，应先核对归一名称，再查看逐届出现矩阵。2020年的 Event 字段泛化使小项数无法可靠比较，因此在小项数趋势中留空。2024年以官方329项补充，图注区分官方数与历史代理数。'
 }
 
+def add_task2_comparison(doc):
+    title = '任务二口径对照与验证范围'
+    for paragraph in doc.paragraphs:
+        if paragraph.text == title:
+            next_node = paragraph._p.getnext()
+            if next_node is not None and next_node.tag.endswith('}tbl'):
+                next_node.getparent().remove(next_node)
+            paragraph._p.getparent().remove(paragraph._p)
+            break
+    anchor = next(p for p in doc.paragraphs if p.text.startswith('A．奖牌格局'))
+    heading = anchor.insert_paragraph_before(title)
+    heading.paragraph_format.keep_with_next = True
+    heading.runs[0].bold = True
+    table = doc.add_table(rows=0, cols=3)
+    table.style = 'Table Grid'
+    rows = (
+        ('视角', '主口径', '对照结果与适用范围'),
+        ('A 奖牌格局', '当届获奖行与前五份额', '总量增加、头部份额下降。2024 年官方小项榜与行榜对照见 S2，历史趋势采用行口径。'),
+        ('B 代表团', '当届获奖行份额', 'S1 的15个共同主办案例在三种小项来源情景下平均差值均为正。结果对应主办样本。'),
+        ('C 女性参与', '女性参赛行与获奖行占比', '2024 年两者分别为49.1%和50.3%，女子专属小项占45.9%。三个比例分别对应记录构成与赛程供给。'),
+        ('D 项目演化', '历史 Event 代理与体育大类出现记录', '2020 年小项数留空，2024 年切换至官方329项。切换处仅作口径说明。'),
+    )
+    from docx.shared import Pt, Inches
+    table.autofit = False
+    widths = (Inches(.95), Inches(1.55), Inches(3.75))
+    for column, width in zip(table.columns, widths):
+        column.width = width
+    for index, values in enumerate(rows):
+        for cell, value, width in zip(table.add_row().cells, values, widths):
+            cell.width = width
+            paragraph = cell.paragraphs[0]
+            paragraph.paragraph_format.keep_with_next = index < len(rows) - 1
+            paragraph.paragraph_format.space_before = Pt(0)
+            paragraph.paragraph_format.space_after = Pt(2)
+            paragraph.paragraph_format.line_spacing = 1
+            run = paragraph.add_run(value)
+            run.font.size = Pt(9)
+            run.bold = index == 0
+    anchor._p.addprevious(table._tbl)
+
+
 def publish():
  d=Document(PATH);changed=0
  for p in d.paragraphs:
@@ -31,6 +72,7 @@ def publish():
       for r in runs[1:]:r.text=''
      changed+=1
     break
+ add_task2_comparison(d)
  d.save(PATH)
  print('Editorial paragraphs updated:',changed)
 if __name__=='__main__':publish()
