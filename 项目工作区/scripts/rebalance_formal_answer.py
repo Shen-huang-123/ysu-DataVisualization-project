@@ -25,7 +25,7 @@ def publish():
             if year in years and row['include_main']=='True' and row['is_medal']=='True':
                 counts[year][row['NOC']] += 1
     title = anchor.insert_paragraph_before(label)
-    title.paragraph_format.page_break_before = True
+    title.paragraph_format.keep_with_next = True
     title.runs[0].bold = True
     anchor.insert_paragraph_before('选取早期、战后、抵制潮、北京奥运与巴黎奥运五个届次，按各代表团当届获奖运动员记录总条数降序排列。并列采用同名次，下一名跳号。括号内为记录条数，团体项目含多名成员记录，主分析排除1906年。')
     table = doc.add_table(rows=0, cols=2)
