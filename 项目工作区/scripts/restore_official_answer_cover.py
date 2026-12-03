@@ -4,6 +4,7 @@ from pathlib import Path
 from docx import Document
 from docx.oxml.ns import qn
 from docx.text.paragraph import Paragraph
+from answer_video_link import set_video_link
 
 root = Path(__file__).resolve().parents[2]
 answer = root / '交付文件/最终提交材料/数说奥运_晓组织_正式答卷.docx'
@@ -63,6 +64,7 @@ def publish():
             indent.attrib.pop(qn('w:hangingChars'), None)
             indent.set(qn('w:firstLine'), '440')
             indent.set(qn('w:firstLineChars'), '200')
+    set_video_link(doc)
     doc.save(answer)
 
 if __name__ == '__main__':
