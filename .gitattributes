@@ -2,3 +2,5 @@
 
 # Downloaded evidence must retain original bytes.
 **/原始页面/** -text
+
+"交付文件/最终提交材料/视频/演示视频_GitHub.mp4" filter=lfs diff=lfs merge=lfs -text
