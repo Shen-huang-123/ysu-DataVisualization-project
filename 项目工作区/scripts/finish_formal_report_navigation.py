@@ -1,17 +1,66 @@
 """Add navigation and correct the source-page folio after report assembly."""
 from pathlib import Path
 import pymupdf
+from io import BytesIO
+from PIL import Image
+from reportlab.pdfgen import canvas
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import Paragraph
+from xml.sax.saxutils import escape
 
 root = Path(__file__).resolve().parents[2]
 report = root / '交付文件/最终提交材料/报告/百年圣火_正式报告.pdf'
 font = Path('C:/Windows/Fonts/simhei.ttf')
 ink = (0.09, 0.23, 0.28)
 
+def match_cover_to_paper(doc, page):
+    image_info, = page.get_image_info(xrefs=True)
+    xref = image_info['xref']
+    paper = page.get_pixmap().pixel(35, 500)
+    with Image.open(BytesIO(doc.extract_image(xref)['image'])) as original:
+        chart = original.convert('RGB')
+    old_paper = chart.getpixel((0, 0))
+    if old_paper != paper:
+        lut = [max(0, min(255, value + target - source))
+               for source, target in zip(old_paper, paper) for value in range(256)]
+        stream = BytesIO()
+        chart.point(lut).save(stream, format='PNG')
+        page.replace_image(xref, stream=stream.getvalue())
+
+    blocks = [b for b in page.get_text('blocks') if 150 < b[1] < 277]
+    if not blocks or blocks[0][0] > 60:
+        return
+    summary = ''.join(b[4].replace('\n', '') for b in blocks if b[1] < 215)
+    route = ''.join(b[4].replace('\n', '') for b in blocks if b[1] >= 215)
+    page.add_redact_annot(pymupdf.Rect(44, 154, 551, 280), fill=False)
+    page.apply_redactions(images=0, graphics=0)
+    pdfmetrics.registerFont(TTFont('CoverSummary', str(font)))
+    style = ParagraphStyle('cover', fontName='CoverSummary', fontSize=10.5,
+                           leading=16.5, firstLineIndent=21, wordWrap='CJK',
+                           textColor=ink)
+    stream = BytesIO()
+    overlay = canvas.Canvas(stream, pagesize=(page.rect.width,page.rect.height))
+    y = page.rect.height - 159
+    for text in (summary, route):
+        paragraph = Paragraph(escape(text), style)
+        _, height = paragraph.wrap(491, 120)
+        y -= height
+        paragraph.drawOn(overlay,49,y)
+        y -= 13
+    assert y > page.rect.height - 285
+    overlay.save()
+    with pymupdf.open(stream=stream.getvalue(), filetype='pdf') as stamp:
+        page.show_pdf_page(page.rect,stamp,0)
+
+
 def publish():
     candidate = report.with_suffix('.tmp.pdf')
     with pymupdf.open(report) as doc:
         assert len(doc) == 20
         cover = doc[0]
+        match_cover_to_paper(doc, cover)
         groups = (
             ('任务一  数据体检', '统计单位与质量检查', 3),
             ('任务二  百年全景', '规模、代表团、女性与项目', 4),
