@@ -56,6 +56,13 @@ def publish():
         for shape in doc.inline_shapes:
             shape.width = round(shape.width * .92)
             shape.height = round(shape.height * .92)
+    for paragraph in doc.paragraphs:
+        if paragraph.text.startswith('时间边界诊断：'):
+            indent = paragraph._p.get_or_add_pPr().get_or_add_ind()
+            indent.attrib.pop(qn('w:hanging'), None)
+            indent.attrib.pop(qn('w:hangingChars'), None)
+            indent.set(qn('w:firstLine'), '440')
+            indent.set(qn('w:firstLineChars'), '200')
     doc.save(answer)
 
 if __name__ == '__main__':
