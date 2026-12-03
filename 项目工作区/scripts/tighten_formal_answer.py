@@ -42,6 +42,16 @@ def publish():
     indent = paragraphs[caption_index + 1]._p.get_or_add_pPr().get_or_add_ind()
     indent.set(qn('w:firstLine'), '440')
     indent.set(qn('w:firstLineChars'), '200')
+    for paragraph in paragraphs:
+        if paragraph.text.startswith('图 IV-1｜旧版本'):
+            paragraph.runs[0].text = '预测复核入口见任务四《原项目模型时序核验》，内附同口径中性基准与逐折评分。'
+            for run in paragraph.runs[1:]:
+                run.text = ''
+            paragraph.alignment = None
+        if paragraph.text.startswith(('选取早期、战后、抵制潮', '五届切片可与图 A1', '预测复核入口见')):
+            indent = paragraph._p.get_or_add_pPr().get_or_add_ind()
+            indent.set(qn('w:firstLine'), '440')
+            indent.set(qn('w:firstLineChars'), '200')
     # Bound the height of tall inline graphics to leave room for surrounding text.
     for shape in doc.inline_shapes:
         limit = Inches(4.85)
