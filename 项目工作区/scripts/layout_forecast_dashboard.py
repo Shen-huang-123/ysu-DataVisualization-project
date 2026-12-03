@@ -19,6 +19,11 @@ def fragment(markup):
 
 
 def layout_dashboard(page):
+    if not page.select_one('link[href*="unified-tables.css"]'):
+        page.head.append(page.new_tag('link', rel='stylesheet', href='../../共享组件/unified-tables.css', id='unified-tables'))
+    if not page.select_one('script[src*="table-interactions.js"]'):
+        page.body.append(page.new_tag('script', src='../../共享组件/table-interactions.js', id='table-interactions', defer=''))
+
     policy = page.select_one('#project-reading-policy')
     ranking = (policy.select_one('#forecast-method details') or policy.find('details', recursive=False)).extract()
     evidence = policy.find('aside')

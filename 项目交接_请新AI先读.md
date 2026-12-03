@@ -1,6 +1,6 @@
 # 百年圣火｜项目交接与当前状态
 
-2026-12-03 预测看板按方法、假设、不确定性区间和如何验证重排，复用预测说明页的冻结区间和历史覆盖表。发布时先生成预测说明页（style_forecast_method.py），再运行 organize_forecast_reading.py。单独刷新看板可运行 layout_forecast_dashboard.py。
+2026-12-03 预测看板按方法、假设、不确定性区间和如何验证重排，复用预测说明页的冻结区间和历史覆盖表。发布时先生成预测说明页（style_forecast_method.py），再运行 organize_forecast_reading.py。单独刷新看板可运行 layout_forecast_dashboard.py。看板沿用任务页的 unified-tables.css 和 table-interactions.js，维持同一套主题、悬停和行标记。
 
 **最后人工核对：2026-11-15（北京时间）**
 **项目根目录：`D:\虚拟C盘\数据可视化挑战赛`**  
