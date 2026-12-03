@@ -19,7 +19,7 @@ SCENES = [
     dict(kind='task', image='women.jpg', tag='任务二 · 百年全景', title='谁走进赛场，<br><em>谁留下成绩？</em>', copy='把代表团、性别与运动项目放进同一条时间线，看见规模、机会与成绩如何变化。', action='进入百年全景', href=TASKS[1][1]),
     dict(kind='task', image='dynasty.jpg', tag='任务三 · 专题深挖', title='十个问题，<br><em>十次追问。</em>', copy='从东道主效应到冠军王朝。每个故事都接受反例、替代解释与证据边界的检验。', action='进入专题深挖', href=TASKS[2][1]),
     dict(kind='task', image='la.jpg', tag='任务四 · 开放创作', title='历史能告诉我们<br><em>多少未来？</em>', copy='交互看板、洛杉矶 2028 预测与数据新闻，把已知、假设和不确定性分开呈现。', action='进入开放创作', href=TASKS[3][1]),
-    dict(kind='final', image='host.jpg', tag='最后一站 · 正式材料', title='看见故事，<br><em>也看见证据。</em>', copy='从任意任务进入交互作品，或直接阅读统一报告、答卷与海报。', action='', href=''),
+    dict(kind='final', image='host.jpg', tag='最后一站 · 正式材料', title='看见故事，<br><em>也看见证据。</em>', copy='从任意任务进入交互作品，或直接阅读正式答卷与海报。', action='', href=''),
 ]
 
 STYLE = '''<style id="index-vortex-story-style">
@@ -82,7 +82,7 @@ def scene_html(i, s):
     if s['kind'] == 'rank':
         extra = '''<div class="voyage-rank"><small>2024 · 西班牙代表团 / 金牌榜</small><strong id="voyage-rank-number" aria-live="polite">15</strong><div class="voyage-rank-buttons" role="group" aria-label="切换奖牌统计口径"><button type="button" data-voyage-rank="official" aria-pressed="true">官方小项</button><button type="button" data-voyage-rank="rows" aria-pressed="false">运动员行</button></div><p id="voyage-rank-explain">按官方小项计，西班牙赢得 5 枚金牌，金牌榜位列第 15。团队项目每个小项仍只计一枚。</p></div>'''
     elif s['kind'] == 'final':
-        extra = '''<div class="voyage-materials"><a href="交付文件/最终提交材料/报告/百年圣火_正式报告.pdf"><strong>统一报告 ↗</strong><small>贯穿四项任务的分析主线</small></a><a href="交付文件/最终提交材料/数说奥运_晓组织_正式答卷.pdf"><strong>模板答卷 ↗</strong><small>按照竞赛模板填写的正式答卷</small></a><a href="交付文件/最终提交材料/海报/百年圣火_A2海报_正式版.pdf"><strong>A2 海报 ↗</strong><small>作品的宣传视觉</small></a><a href="交付文件/任务三_专题深挖/11_结论稳定性地图/index.html"><strong>结论稳定性地图 ↗</strong><small>十个专题的反例与证据边界</small></a></div>'''
+        extra = '''<div class="voyage-materials"><a href="交付文件/最终提交材料/数说奥运_晓组织_正式答卷.pdf"><strong>正式答卷 ↗</strong><small>按赛题模板整理的四项任务报告</small></a><a href="交付文件/最终提交材料/海报/百年圣火_A2海报_正式版.pdf"><strong>A2 海报 ↗</strong><small>作品的宣传视觉</small></a><a href="交付文件/任务三_专题深挖/11_结论稳定性地图/index.html"><strong>结论稳定性地图 ↗</strong><small>十个专题的反例与证据边界</small></a></div>'''
     cta = f'<a class="voyage-cta" href="{s["href"]}">{s["action"]}<span aria-hidden="true">↗</span></a>' if s['action'] else ''
     proof_steps = {2: ('发现异常', '明确口径', '复算结论'), 3: ('时间演进', '群体差异', '结构变化'), 4: ('提出判断', '寻找反例', '重估结论'), 5: ('历史回测', '情景推演', '区间表达')}
     proof = '<ol class="voyage-proof" aria-label="本任务的分析路径">'+''.join(f'<li>{label}</li>' for label in proof_steps[i])+'</ol>' if i in proof_steps else ''
