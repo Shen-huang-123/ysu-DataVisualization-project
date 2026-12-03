@@ -86,3 +86,112 @@ html.xz-dark-preload body.ip-forecast.photo-editorial {
   .dashboard-reading-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-assumptions { grid-template-columns: 1fr; }
 }
+
+/* Forecast archive: open surfaces and quiet rules, like the task-page tables. */
+body.ip-forecast #legacy-scenarios {
+  --history-line: var(--ut-line);
+  --history-fill: #367486;
+  scroll-margin-top: 5rem;
+  border-color: var(--history-line);
+}
+body.ip-forecast.xz-dark #legacy-scenarios {
+  --history-fill: #88bcc4;
+}
+body.ip-forecast #legacy-scenarios > summary { padding-block: .75rem; }
+body.ip-forecast #legacy-scenarios > .forecast-archive-note { color: var(--ut-muted); }
+body.ip-forecast #legacy-scenarios > .ip-context {
+  grid-template-columns: minmax(0, 1fr);
+  gap: .55rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1.25rem;
+  border-color: var(--history-line);
+}
+body.ip-forecast #legacy-scenarios > .ip-context h2 {
+  color: var(--ut-ink);
+  font-size: clamp(1.6rem, 3.25vw, 2.7rem);
+  line-height: 1.25;
+}
+body.ip-forecast #legacy-scenarios > .控制 {
+  display: grid !important;
+  grid-template-columns: minmax(11rem, 1.1fr) minmax(5rem, .55fr) minmax(8rem, 1fr) auto;
+  align-items: end;
+  gap: .75rem;
+  padding: .9rem 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--history-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body.ip-forecast #legacy-scenarios > .控制 label {
+  display: grid;
+  gap: .35rem;
+  min-width: 0;
+  color: var(--ut-muted);
+  font-size: .8rem;
+}
+body.ip-forecast #legacy-scenarios > .控制 :is(select, input, button) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: .9rem;
+}
+body.ip-forecast #legacy-scenarios > .卡组 {
+  gap: 0 !important;
+  border-bottom: 1px solid var(--history-line);
+}
+body.ip-forecast #legacy-scenarios > .卡组 > .卡 {
+  min-height: 0 !important;
+  padding: 1rem clamp(.5rem, 2vw, 1.3rem) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+body.ip-forecast #legacy-scenarios > .卡组 > .卡 + .卡 { border-left: 1px solid var(--history-line) !important; }
+body.ip-forecast #legacy-scenarios > .卡组 > .卡 small { color: var(--ut-muted) !important; }
+body.ip-forecast #legacy-scenarios > .卡组 > .卡 .大数 {
+  color: var(--ut-ink) !important;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-variant-numeric: tabular-nums;
+}
+body.ip-forecast #legacy-scenarios > .榜 .行 {
+  grid-template-columns: 2rem minmax(5rem, .45fr) minmax(2rem, 1.65fr) 4rem minmax(7rem, auto);
+  padding: .85rem .4rem;
+  gap: .7rem;
+  border-color: var(--history-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-variant-numeric: tabular-nums;
+}
+body.ip-forecast #legacy-scenarios > .榜 .行:hover { border-bottom-color: var(--ut-gold) !important; }
+body.ip-forecast #legacy-scenarios > .榜 .行 > b:first-child { color: var(--ut-muted) !important; }
+body.ip-forecast #legacy-scenarios > .榜 .行 > b:nth-child(4) { text-align: right; }
+body.ip-forecast #legacy-scenarios > .榜 .轨 {
+  height: .45rem;
+  border-radius: 0;
+  background: var(--history-line) !important;
+}
+body.ip-forecast #legacy-scenarios > .榜 .填 { background: var(--history-fill) !important; }
+body.ip-forecast #legacy-scenarios > .榜 .区间 {
+  color: var(--ut-muted) !important;
+  font-size: .8rem;
+  text-align: right;
+}
+@media (max-width: 760px) {
+  body.ip-forecast #legacy-scenarios > .控制 {
+    grid-template-columns: minmax(4rem, .4fr) minmax(0, 1fr);
+  }
+  body.ip-forecast #legacy-scenarios > .控制 :is(label:first-child, button) { grid-column: 1 / -1; }
+  body.ip-forecast #legacy-scenarios > .卡组 > .卡:nth-child(3) { border-left: 0 !important; }
+  body.ip-forecast #legacy-scenarios > .卡组 > .卡:nth-child(n+3) { border-top: 1px solid var(--history-line) !important; }
+  body.ip-forecast #legacy-scenarios > .榜 .行 {
+    grid-template-columns: 1.35rem minmax(3rem, .65fr) minmax(0, 1fr) 3rem;
+    gap: .35rem .5rem;
+  }
+  body.ip-forecast #legacy-scenarios > .榜 .区间 {
+    display: block;
+    grid-column: 2 / -1;
+  }
+}

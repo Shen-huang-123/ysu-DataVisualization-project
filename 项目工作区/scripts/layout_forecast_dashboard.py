@@ -20,12 +20,33 @@ def fragment(markup):
 
 def layout_dashboard(page):
     reading_style = page.select_one('link[href*="forecast-reading.css"]')
-    reading_style['href'] = '../../共享组件/forecast-reading.css?v=task-page-background'
+    reading_style['href'] = '../../共享组件/forecast-reading.css?v=history-scenarios'
 
     if not page.select_one('link[href*="unified-tables.css"]'):
         page.head.append(page.new_tag('link', rel='stylesheet', href='../../共享组件/unified-tables.css', id='unified-tables'))
     if not page.select_one('script[src*="table-interactions.js"]'):
         page.body.append(page.new_tag('script', src='../../共享组件/table-interactions.js', id='table-interactions', defer=''))
+
+    archive = page.select_one('#legacy-scenarios')
+    archive.select_one('.forecast-archive-note').string = (
+        '下方为历史模型情景，用于比较新增运动等假设。区间沿用原版本，适用于对应历史情景。'
+    )
+    context = archive.select_one('.ip-context')
+    kicker = context.find('small')
+    if kicker:
+        kicker.decompose()
+    context.h2.string = '新增项目如何改变预测？'
+    context.p.string = '切换情景，比较各代表团的奖牌总量点估计和旧版区间。'
+    controls = archive.select_one('.控制')
+    for control_id, label in (('情景', '预测情景'), ('数量', '显示队数'), ('搜索', '查找代表团')):
+        control = controls.find(id=control_id)
+        if control.parent.name != 'label':
+            field = page.new_tag('label')
+            caption = page.new_tag('span')
+            control.wrap(field)
+            field.insert(0, caption)
+        control.parent.span.string = label
+    archive.select_one('.卡组 > .卡:nth-child(2) small').string = '较巴黎增加'
 
     policy = page.select_one('#project-reading-policy')
     ranking = (policy.select_one('#forecast-method details') or policy.find('details', recursive=False)).extract()
