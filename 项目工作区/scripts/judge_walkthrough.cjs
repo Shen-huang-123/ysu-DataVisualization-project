@@ -43,6 +43,6 @@ function ratio(a,b){let x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/
   }
  }
  await browser.close();
- fs.writeFileSync(path.join(root,'项目工作区/评委视角走查结果.json'),JSON.stringify(results,null,2));
+ fs.writeFileSync(path.join(root,'项目工作区/outputs/评委视角走查结果.json'),JSON.stringify(results,null,2));
  console.log(JSON.stringify(results.map(({page,width,errors,overflow,brokenImages,brokenLocalLinks,lowContrastCandidates,darkMode})=>({page,width,errors:errors.length,overflow,brokenImages,brokenLocalLinks,contrast:lowContrastCandidates.length,darkMode})),null,2));
 })().catch(e=>{console.error(e);process.exit(1)});

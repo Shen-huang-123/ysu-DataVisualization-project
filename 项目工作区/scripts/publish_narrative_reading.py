@@ -39,7 +39,7 @@ for name in paths:
   if style.string:style.string=str(style.string).replace('body.xz-dark button:not(#xz-theme)', 'body.xz-dark:not(.narrative-module) button:not(#xz-theme)')
  p.write_text(str(s),encoding='utf-8')
 sources=[I,M/'原模型五方案评分.csv',M/'2028同口径重训情景榜.csv']
-(BASE/'最终提交材料/叙事交互设计与来源.md').write_text('''# 四任务叙事交互
+(BASE/'最终提交材料/一致性核查/叙事交互设计与来源.md').write_text('''# 四任务叙事交互
 
 参考用户提供的23秒视频：场景入口、镜头推进、前后景层次和主动揭幕；不复制酒类、人物插画或商业品牌素材。使用现有奥运摄影及原来源署名。
 
@@ -60,5 +60,5 @@ sources=[I,M/'原模型五方案评分.csv',M/'2028同口径重训情景榜.csv'
 
 复现：运行 `项目工作区/scripts/publish_narrative_reading.py` 同步四入口的数据与资源版本；共享JS/CSS直接维护。未重训或改动源CSV、正式报告数值。
 ''',encoding='utf-8')
-(BASE/'最终提交材料/叙事交互来源记录.json').write_text(json.dumps({'input_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},'pages':paths,'refit':False},ensure_ascii=False,indent=2),encoding='utf-8')
+(BASE/'最终提交材料/一致性核查/叙事交互来源记录.json').write_text(json.dumps({'input_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},'pages':paths,'refit':False},ensure_ascii=False,indent=2),encoding='utf-8')
 print('Published four scene-driven task entries from audited inputs.')

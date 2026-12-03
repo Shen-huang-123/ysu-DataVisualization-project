@@ -23,7 +23,7 @@ for p in paths:
             for m in re.finditer(pat,text,re.I):
                 hits.append([str(p.relative_to(root)),pat,text[max(0,m.start()-70):m.end()+90]])
     except Exception as e: hits.append([str(p.relative_to(root)),'READ_ERROR',str(e)])
-out=root/'项目工作区/证据措辞候选清单.csv'
+out=root/'项目工作区/outputs/证据措辞候选清单.csv'
 with out.open('w',encoding='utf-8-sig',newline='') as f:
     w=csv.writer(f);w.writerow(['文件','规则','上下文']);w.writerows(hits)
 print('files',len(paths),'candidate hits',len(hits),'out',out)

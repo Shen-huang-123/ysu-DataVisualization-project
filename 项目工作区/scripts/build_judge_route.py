@@ -47,6 +47,6 @@ script=s.new_tag('script');script.string='''(()=>{const panels=[...document.quer
 (BASE/'评审探索路线.html').write_text(str(s),encoding='utf-8')
 # Preserve existing bookmarks with the same current content, without a redirect flash.
 (BASE/'五分钟评审路线.html').write_text(str(s),encoding='utf-8')
-for name in ['评审探索路线.json','五分钟评审路线.json']:
+for name in ['一致性核查/评审探索路线.json','五分钟评审路线.json']:
     (BASE/name).write_text(json.dumps(steps,ensure_ascii=False,indent=2),encoding='utf-8')
 print('Built local judge route with eight steps and static evidence fallbacks.')

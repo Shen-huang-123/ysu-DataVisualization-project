@@ -24,5 +24,5 @@ for page in presentation_html(delivery):
  updated=str(s)
  if updated!=text:page.write_text(updated,encoding='utf-8')
  records.append({'page':str(page.relative_to(delivery)).replace('\\','/'),'images':images})
-(delivery/'最终提交材料/网页统计图主题融合清单.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
+(delivery/'最终提交材料/一致性核查/网页统计图主题融合清单.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
 print('Themed chart surfaces:',len(records),'pages,',sum(len(x['images']) for x in records),'instances')

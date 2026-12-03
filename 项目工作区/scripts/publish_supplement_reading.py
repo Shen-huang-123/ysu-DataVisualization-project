@@ -59,7 +59,7 @@ for p in presentation_html(delivery):
   if table.find_parent(class_='supp-table'):continue
   wrap=s.new_tag('div',attrs={'class':'supp-table','role':'region','aria-label':'数据表，可横向查看','tabindex':'0'});table.wrap(wrap)
  p.write_text(str(s),encoding='utf-8');selected.append(str(p.relative_to(delivery)).replace('\\','/'))
-(delivery/'最终提交材料/附页风格统一清单.json').write_text(json.dumps(selected,ensure_ascii=False,indent=2),encoding='utf-8')
+(delivery/'最终提交材料/一致性核查/附页风格统一清单.json').write_text(json.dumps(selected,ensure_ascii=False,indent=2),encoding='utf-8')
 print('Unified',len(selected),'authored supplementary pages')
 
 # Apply chart surfaces last so Markdown and evidence embeds share the active theme.

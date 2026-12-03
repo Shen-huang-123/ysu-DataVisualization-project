@@ -54,5 +54,5 @@ for page in presentation_html(d):
   import os
   if not s.select_one('#native-evidence-theme'):s.head.append(s.new_tag('link',id='native-evidence-theme',rel='stylesheet',href=os.path.relpath(d/'共享组件/native-evidence.css',page.parent).replace('\\','/')))
   page.write_text(str(s),encoding='utf-8')
-(d/'最终提交材料/原生证据图发布记录.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
+(d/'最终提交材料/一致性核查/原生证据图发布记录.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
 print('Published native CSV evidence:',len(records))

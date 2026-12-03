@@ -18,7 +18,7 @@ if not SOURCE.is_file():raise SystemExit('未找到原始 olympics_dataset.csv�
 REQUIREMENTS=ROOT/'项目工作区/requirements.txt'
 SCRIPTS=ROOT/'项目工作区/scripts'
 TASK1=ROOT/'交付文件/任务一_数据体检'
-OUT=ROOT/'交付文件/最终提交材料/异机复现结果.json'
+OUT=ROOT/'交付文件/最终提交材料/一致性核查/异机复现结果.json'
 
 def cp(src,dst):
  dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst)

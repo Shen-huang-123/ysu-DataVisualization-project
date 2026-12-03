@@ -50,7 +50,7 @@ for folder,payload,markup,anchor in [
     assets=f'<!-- FEEDBACK_ASSETS_START --><link rel="stylesheet" href="{rel}/evidence-feedback.css"><script id="evidence-feedback-data" type="application/json">{json.dumps(payload,ensure_ascii=False)}</script><script src="{rel}/evidence-feedback.js"></script><!-- FEEDBACK_ASSETS_END -->'
     s=s.replace('</body>',assets+'</body>');p.write_text(s,encoding='utf-8')
 
-out=BASE/'最终提交材料/关键交互反馈说明.md'
+out=BASE/'最终提交材料/一致性核查/关键交互反馈说明.md'
 out.write_text('''# 三处关键交互反馈
 
 - 奖牌口径实验室：沿用原控件与榜单数据，同步突出官方名次→当前名次、上升/后移位数及计数单位。焦点不在前N榜中时，仍显示独立案例读数。
@@ -61,5 +61,5 @@ out.write_text('''# 三处关键交互反馈
 
 复现：在页面发布脚本之后运行 `项目工作区/scripts/build_evidence_feedback.py`；`polish_evidence_figures.py`末尾已自动调用。此脚本不会改动报告PDF或源数据。
 ''',encoding='utf-8')
-(BASE/'最终提交材料/关键交互反馈来源.json').write_text(json.dumps({'input_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs},'model_rows':len(rows),'interval_scenarios':len(interval),'refit':False},ensure_ascii=False,indent=2),encoding='utf-8')
+(BASE/'最终提交材料/一致性核查/关键交互反馈来源.json').write_text(json.dumps({'input_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs},'model_rows':len(rows),'interval_scenarios':len(interval),'refit':False},ensure_ascii=False,indent=2),encoding='utf-8')
 print('Published three evidence feedback interactions (3 cohorts, 36 strict model scores).')
