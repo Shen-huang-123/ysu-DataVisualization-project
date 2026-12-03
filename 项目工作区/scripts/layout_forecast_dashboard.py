@@ -19,6 +19,9 @@ def fragment(markup):
 
 
 def layout_dashboard(page):
+    reading_style = page.select_one('link[href*="forecast-reading.css"]')
+    reading_style['href'] = '../../共享组件/forecast-reading.css?v=task-page-background'
+
     if not page.select_one('link[href*="unified-tables.css"]'):
         page.head.append(page.new_tag('link', rel='stylesheet', href='../../共享组件/unified-tables.css', id='unified-tables'))
     if not page.select_one('script[src*="table-interactions.js"]'):

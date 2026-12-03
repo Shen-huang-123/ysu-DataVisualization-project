@@ -46,7 +46,15 @@ html body.ip-forecast.photo-editorial > header.photo-editorial-hero {
   padding-top: clamp(90px, 13svh, 160px) !important;
   background-size: cover !important;
 }
-/* Match the main task pages in both themes. The shared cover fade reads this surface. */
+/* Use the task-page background treatment behind the forecast dashboard. */
+body.ip-forecast.photo-editorial :is(.oa-light, .oa-landscape) {
+  display: none !important;
+}
+html body.ip-forecast.photo-editorial header.hero-image-fade > .hero-image-fade-layer {
+  height: 14% !important;
+  min-height: 72px !important;
+}
+/* The shared cover fade reads this surface. */
 html body.ip-forecast.photo-editorial {
   background-color: #f5f1e8 !important;
 }
