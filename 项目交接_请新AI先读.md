@@ -1,5 +1,7 @@
 # 百年圣火｜项目交接与当前状态
 
+2026-12-03 三届来源复算表集中到 S2 滚动叙事的历史代理章节。任务一、二、三总入口和四仅保留摘要与直达锚点，录屏稿在 S2 讲一次。由 integrate_evidence_sensitivity.py 生成，使用 --pages-only 可仅更新入口和专题页面。
+
 2026-12-03 预测看板按方法、假设、不确定性区间和如何验证重排，复用预测说明页的冻结区间和历史覆盖表。发布时先生成预测说明页（style_forecast_method.py），再运行 organize_forecast_reading.py。单独刷新看板可运行 layout_forecast_dashboard.py。看板沿用任务页的 unified-tables.css 和 table-interactions.js，维持同一套主题、悬停和行标记。冻结区间网页使用统一中文代表团名称，下载数据以原 NOC 代码为核验键。
 
 **最后人工核对：2026-11-15（北京时间）**
