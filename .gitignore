@@ -9,3 +9,9 @@ __pycache__/
 项目工作区/chrome-story-profile/
 项目工作区/sites/*.tar.gz
 项目工作区/sites/la28-fullscore/
+
+# Local video master and archived QA artifacts
+/交付文件/最终提交材料/视频/演示视频.mp4
+/交付文件/最终提交材料/视频/演示视频-封面.jpg
+/项目工作区/99_过程验收存档/本地过程文件/
+/.playwright-cli/
