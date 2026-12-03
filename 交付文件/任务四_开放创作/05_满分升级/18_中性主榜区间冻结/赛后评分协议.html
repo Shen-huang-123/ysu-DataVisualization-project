@@ -1,26 +1,164 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2028 中性主榜区间冻结与赛后评分协议</title>
-<style>
-:root{color-scheme:light dark;--paper:#f5f1e8;--ink:#18353b;--link:#245c63;--line:#bac6c1}
-@media(prefers-color-scheme:dark){:root{--paper:#0b1d24;--ink:#e5efec;--link:#e3c48c;--line:#485c65}}
-body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.85 "Microsoft YaHei",system-ui,sans-serif}
-main{max-width:52rem;margin:auto;padding:clamp(24px,6vw,72px) 24px}
-h1{font-size:clamp(1.7rem,4vw,2.8rem);line-height:1.25;margin:1.5rem 0}
-p{overflow-wrap:anywhere} a{color:var(--link);text-underline-offset:.22em}
-nav,footer{padding-block:.8rem;border-block:1px solid var(--line)}
-footer{display:flex;gap:.6rem 1.4rem;flex-wrap:wrap;margin-top:2rem}
-</style></head><body><main>
-<nav><a href="../../02_2028洛杉矶预测/index.html#neutral-interval-reading">← 返回中性主榜与区间</a></nav>
-<article><h1>2028 中性主榜区间冻结与赛后评分协议</h1>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>2028 中性主榜区间冻结与赛后评分协议｜数说奥运</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('xz-theme');
+      document.documentElement.classList.toggle('xz-dark-preload',
+        saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="../../../共享组件/integrated-nav.css?v=9">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f1e8;
+      --ink: #172b34;
+      --muted: #50676d;
+      --rule: #a9b2ae;
+      --accent: #765925;
+    }
+    :root.xz-dark-preload {
+      color-scheme: dark;
+      --paper: #0b1d24;
+      --ink: #eaf2ee;
+      --muted: #b1c1bf;
+      --rule: #4e6266;
+      --accent: #e3c98e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding-top: 78px; background: var(--paper); color: var(--ink); font: 16px/1.75 "Microsoft YaHei", system-ui, sans-serif; }
+    .frame { width: min(100% - 2 * clamp(18px, 6vw, 90px), 1100px); margin-inline: auto; }
+    #xz-nav { position: fixed; z-index: 21; display: flex; align-items: center; justify-content: space-between; }
+    #xz-nav .xz-links { display: flex; align-items: center; white-space: nowrap; }
+    #xz-nav button { cursor: pointer; }
+    .nav-surface { position: fixed; inset: 0 0 auto; height: 78px; z-index: 20; background: var(--paper); }
+    #xz-progress {
+      position: fixed; inset: 77px 0 auto; z-index: 22; height: 2px;
+      background: linear-gradient(90deg,#5489a1 20%,#bea576 20% 40%,#c4c8c0 40% 60%,#709e8e 60% 80%,#b76f78 80%);
+      transform: scaleX(0); transform-origin: left; pointer-events: none;
+    }
+    #xz-menu { position: fixed; inset: 78px clamp(20px,4vw,70px) auto auto; z-index: 23; isolation: isolate; }
+    #xz-menu::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); border: 1px solid var(--rule); }
+    #xz-menu[hidden] { display: none; }
+    @media (max-width: 860px) { #xz-nav .xz-links > a { display: none; } }
+    footer .frame { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; flex-wrap: wrap; }
+    a { color: var(--accent); text-underline-offset: .24em; }
+    a:hover { color: var(--ink); }
+    a:focus-visible, button:focus-visible, .review-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; }
+    .back { display: inline-flex; margin-bottom: 1rem; font-size: .9rem; }
+    #review-top { scroll-margin-top: 78px; }
+    .intro { padding-block: clamp(2.8rem, 7vw, 6rem) clamp(1.8rem, 4vw, 3.25rem); }
+    .intro p { margin: 0 0 .6rem; color: var(--muted); font-size: .9rem; }
+    h1 { margin: 0; font: 700 clamp(2.3rem, 7vw, 4.6rem)/1.08 "Microsoft YaHei", system-ui, sans-serif; }
+    .outline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--rule); }
+    .outline a { padding: .85rem .6rem .85rem 0; text-decoration-thickness: 1px; }
+    section { padding-block: clamp(1.8rem, 5vw, 3.6rem); scroll-margin-top: 5.5rem; border-bottom: 1px solid var(--rule); }
+    h2 { margin: 0 0 .7rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.25; }
+    section > p { max-width: 75ch; margin-block: .9rem; }
+    section > p:has(a) { display: flex; flex-wrap: wrap; gap: .35rem .65rem; }
+    .review-table { overflow-x: auto; margin-block: 1.1rem; }
+    .review-table th[scope=row] { width: 12rem; }
+    .review-table td, .review-table th { overflow-wrap: anywhere; }
+    code { color: var(--muted); overflow-wrap: anywhere; }
+    footer .frame { color: var(--muted); font-size: .85rem; padding-block: .75rem; }
+    @media (max-width: 560px) {
+      .outline { grid-template-columns: 1fr; }
+      .outline a + a { border-top: 1px solid var(--ut-line); }
+      .review-table th[scope=row] { width: 6rem; }
+    }
+    .protocol { max-width: 52rem; padding-block: clamp(2rem, 5vw, 4.5rem); }
+    .protocol h1 { font-size: clamp(1.7rem, 4vw, 2.8rem); line-height: 1.25; margin: 1.5rem 0; }
+    .protocol p { overflow-wrap: anywhere; }
+    .protocol .protocol-links { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; }
+    .protocol .back { display: block; margin-bottom: 0; }
+    .protocol .back, .protocol-links { border-block: 1px solid var(--rule); padding-block: .8rem; }
+    @media print {
+      #xz-nav, #xz-menu, #xz-progress, .nav-surface, .outline, footer { display: none; }
+      body { padding-top: 0; }
+      .frame { width: 100%; }
+      .intro, section { padding-block: .75rem; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-surface" aria-hidden="true"></div>
+  <nav aria-label="作品导航" id="xz-nav">
+    <a class="xz-brand" href="../../../../index.html"><span class="xz-mark">晓</span><span>奥运数据观察</span></a>
+    <div class="xz-links">
+      <a href="../../../任务一_数据体检/index.html">01 数据体检</a>
+      <a href="../../../任务二_百年全景/05_交互总览/index.html">02 百年全景</a>
+      <a href="../../../任务三_专题深挖/统一中文入口/index.html">03 专题深挖</a>
+      <a href="../../../任务四_开放创作/index.html">04 洛杉矶2028</a>
+      <button type="button" id="xz-theme" aria-label="切换深色模式" aria-pressed="false">☾</button>
+      <button type="button" id="xz-menu-button" aria-controls="xz-menu" aria-expanded="false">目录 ☰</button>
+    </div>
+  </nav>
+  <div id="xz-progress" aria-hidden="true"></div>
+  <aside id="xz-menu" aria-label="探索全部作品" hidden></aside>
+  <main class="frame protocol">
+    <nav class="back"><a href="../../02_2028洛杉矶预测/index.html#neutral-interval-reading">← 返回中性主榜与区间</a></nav>
+    <article><h1>2028 中性主榜区间冻结与赛后评分协议</h1>
 <p>版本 2026-11-30-v1。条件总池 1120 槽，沿用中性主榜的点值、代表团代码与排名。历史回放用小项二次来源和仅此前届次筛选，取 2012、2016、2024 年历史加权基线的绝对误差。东京补充回放单列。按赛前预测是否至少 5 槽分组，半宽取本组从小到大第 ⌈0.8(n+1)⌉ 个绝对误差。点值加减半宽，下限截在零。</p>
 <p>巴黎 2024 使用更早残差校准时，分组区间覆盖全体 75.5%，预测至少 5 槽组 72.1%。80% 是名义目标，2028 实测覆盖待验证。代表团区间独立读数，上下限无需合计为总池。</p>
 <p>赛后采用官方最终小项颁奖结果，每个奖牌名次计一槽。团体奖牌计一次，同一代表团有多笔独立奖牌时逐笔计。结果归档注明抽取日期及来源。依据《冻结评分池.csv》以 NOC 左连接实际奖牌槽，完整结果确认无获奖的冻结队记零，来源缺失或身份有歧义的队记待核，单列原因并公布完整分母与已评分分母。池外代表团、身份变更及实际总池与 1120 的差异分别列出。</p>
 <p>用未舍入的点估计和区间闭端点评分。对全体和赛前预测至少 5 槽组分别报告覆盖队数、评分队数、覆盖率、平均宽度和点值 MAE。沿用冻结的预测与分组，逐队表、校准残差、半宽及输入输出哈希随本协议交付。</p>
 <p>复现命令为 <code>py 项目工作区/scripts/freeze_neutral_forecast_intervals.py</code>，然后运行 <code>py 项目工作区/scripts/style_forecast_method.py</code>。</p></article>
-<footer><a href="2028中性主榜逐队区间.csv" download>下载逐队区间</a>
-<a href="冻结评分池.csv" download>下载冻结评分池</a>
-<a href="冻结清单.json" download>下载校验清单</a>
-<a href="赛后评分协议.md" download>下载 Markdown 原文</a></footer>
-</main></body></html>
+    <footer class="protocol-links">
+      <a href="2028中性主榜逐队区间.csv" download>下载逐队区间</a>
+      <a href="冻结评分池.csv" download>下载冻结评分池</a>
+      <a href="冻结清单.json" download>下载校验清单</a>
+      <a href="赛后评分协议.md" download>下载 Markdown 原文</a>
+    </footer>
+  </main>
+  <script defer src="../../../共享组件/integrated-nav.js?v=5"></script>
+  <script defer src="../../../共享组件/table-interactions.js"></script>
+  <script>
+    const theme = document.getElementById('xz-theme');
+    const root = document.documentElement;
+    const applyTheme = dark => {
+      root.classList.toggle('xz-dark-preload', dark);
+      theme.setAttribute('aria-pressed', String(dark));
+      document.body.classList.toggle('xz-dark', dark);
+      theme.textContent = dark ? '☀' : '☾';
+      theme.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
+    };
+    applyTheme(root.classList.contains('xz-dark-preload'));
+    theme.addEventListener('click', () => {
+      const dark = !root.classList.contains('xz-dark-preload');
+      applyTheme(dark);
+      try { localStorage.setItem('xz-theme', dark ? 'dark' : 'light'); } catch {}
+    });
+    const menu = document.getElementById('xz-menu');
+    const menuButton = document.getElementById('xz-menu-button');
+    const showMenu = open => {
+      menu.hidden = !open;
+      menuButton.setAttribute('aria-expanded', String(open));
+    };
+    menuButton.addEventListener('click', () => showMenu(menu.hidden));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !menu.hidden) {
+        showMenu(false);
+        menuButton.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!menu.hidden && !menu.contains(event.target) && !menuButton.contains(event.target)) showMenu(false);
+    });
+    const progress = document.getElementById('xz-progress');
+    const updateProgress = () => {
+      const distance = root.scrollHeight - innerHeight;
+      progress.style.transform = 'scaleX(' + (distance > 0 ? scrollY / distance : 0) + ')';
+    };
+    addEventListener('scroll', updateProgress, {passive: true});
+    addEventListener('resize', updateProgress);
+    updateProgress();
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 """Apply the task-entry style after forecast page generation."""
 import csv
 import re
-import markdown
+from render_delivery_review import render_scoring_protocol
 from pathlib import Path
 from bs4 import BeautifulSoup
 from task2_localization import NOC_ZH
@@ -107,26 +107,6 @@ soup.body.append(script)
 PAGE.write_text(str(soup), encoding='utf8')
 
 protocol = PAGE.parent/frozen/'赛后评分协议.md'
-article = markdown.markdown(protocol.read_text(encoding='utf8'))
-protocol.with_suffix('.html').write_text(f"""<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2028 中性主榜区间冻结与赛后评分协议</title>
-<style>
-:root{{color-scheme:light dark;--paper:#f5f1e8;--ink:#18353b;--link:#245c63;--line:#bac6c1}}
-@media(prefers-color-scheme:dark){{:root{{--paper:#0b1d24;--ink:#e5efec;--link:#e3c48c;--line:#485c65}}}}
-body{{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.85 "Microsoft YaHei",system-ui,sans-serif}}
-main{{max-width:52rem;margin:auto;padding:clamp(24px,6vw,72px) 24px}}
-h1{{font-size:clamp(1.7rem,4vw,2.8rem);line-height:1.25;margin:1.5rem 0}}
-p{{overflow-wrap:anywhere}} a{{color:var(--link);text-underline-offset:.22em}}
-nav,footer{{padding-block:.8rem;border-block:1px solid var(--line)}}
-footer{{display:flex;gap:.6rem 1.4rem;flex-wrap:wrap;margin-top:2rem}}
-</style></head><body><main>
-<nav><a href="../../02_2028洛杉矶预测/index.html#neutral-interval-reading">← 返回中性主榜与区间</a></nav>
-<article>{article}</article>
-<footer><a href="2028中性主榜逐队区间.csv" download>下载逐队区间</a>
-<a href="冻结评分池.csv" download>下载冻结评分池</a>
-<a href="冻结清单.json" download>下载校验清单</a>
-<a href="赛后评分协议.md" download>下载 Markdown 原文</a></footer>
-</main></body></html>
-""", encoding='utf8')
+protocol.with_suffix('.html').write_text(
+    render_scoring_protocol(protocol.read_text(encoding='utf8')), encoding='utf8'
+)

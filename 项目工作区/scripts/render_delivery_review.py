@@ -16,7 +16,7 @@ TEMPLATE = """<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>三项交付复核｜数说奥运</title>
+  <title>@@TITLE@@｜数说奥运</title>
   <script>
     try {
       const saved = localStorage.getItem('xz-theme');
@@ -24,7 +24,7 @@ TEMPLATE = """<!doctype html>
         saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
     } catch {}
   </script>
-  <link rel="stylesheet" href="../共享组件/integrated-nav.css?v=9">
+  <link rel="stylesheet" href="@@DELIVERY@@共享组件/integrated-nav.css?v=9">
   <style>
     :root {
       color-scheme: light;
@@ -84,6 +84,12 @@ TEMPLATE = """<!doctype html>
       .outline a + a { border-top: 1px solid var(--ut-line); }
       .review-table th[scope=row] { width: 6rem; }
     }
+    .protocol { max-width: 52rem; padding-block: clamp(2rem, 5vw, 4.5rem); }
+    .protocol h1 { font-size: clamp(1.7rem, 4vw, 2.8rem); line-height: 1.25; margin: 1.5rem 0; }
+    .protocol p { overflow-wrap: anywhere; }
+    .protocol .protocol-links { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; }
+    .protocol .back { display: block; margin-bottom: 0; }
+    .protocol .back, .protocol-links { border-block: 1px solid var(--rule); padding-block: .8rem; }
     @media print {
       #xz-nav, #xz-menu, #xz-progress, .nav-surface, .outline, footer { display: none; }
       body { padding-top: 0; }
@@ -96,26 +102,21 @@ TEMPLATE = """<!doctype html>
 <body>
   <div class="nav-surface" aria-hidden="true"></div>
   <nav aria-label="作品导航" id="xz-nav">
-    <a class="xz-brand" href="../../index.html"><span class="xz-mark">晓</span><span>奥运数据观察</span></a>
+    <a class="xz-brand" href="@@DELIVERY@@../index.html"><span class="xz-mark">晓</span><span>奥运数据观察</span></a>
     <div class="xz-links">
-      <a href="../任务一_数据体检/index.html">01 数据体检</a>
-      <a href="../任务二_百年全景/05_交互总览/index.html">02 百年全景</a>
-      <a href="../任务三_专题深挖/统一中文入口/index.html">03 专题深挖</a>
-      <a href="../任务四_开放创作/index.html">04 洛杉矶2028</a>
+      <a href="@@DELIVERY@@任务一_数据体检/index.html">01 数据体检</a>
+      <a href="@@DELIVERY@@任务二_百年全景/05_交互总览/index.html">02 百年全景</a>
+      <a href="@@DELIVERY@@任务三_专题深挖/统一中文入口/index.html">03 专题深挖</a>
+      <a href="@@DELIVERY@@任务四_开放创作/index.html">04 洛杉矶2028</a>
       <button type="button" id="xz-theme" aria-label="切换深色模式" aria-pressed="false">☾</button>
       <button type="button" id="xz-menu-button" aria-controls="xz-menu" aria-expanded="false">目录 ☰</button>
     </div>
   </nav>
   <div id="xz-progress" aria-hidden="true"></div>
   <aside id="xz-menu" aria-label="探索全部作品" hidden></aside>
-  <main class="frame" id="review-top">
-    <header class="intro"><a class="back" href="00_先看这里.html">← 返回提交材料</a><h1>三项交付复核</h1></header>
-    <nav class="outline" aria-label="复核目录">@@OUTLINE@@</nav>
-    @@CONTENT@@
-  </main>
-  <footer><div class="frame"><span>燕山大学 · 晓组织</span><a href="#review-top">返回页首 ↑</a></div></footer>
-  <script defer src="../共享组件/integrated-nav.js?v=5"></script>
-  <script defer src="../共享组件/table-interactions.js"></script>
+  @@DOCUMENT@@
+  <script defer src="@@DELIVERY@@共享组件/integrated-nav.js?v=5"></script>
+  <script defer src="@@DELIVERY@@共享组件/table-interactions.js"></script>
   <script>
     const theme = document.getElementById('xz-theme');
     const root = document.documentElement;
@@ -161,6 +162,27 @@ TEMPLATE = """<!doctype html>
 </html>
 """
 
+def render_document(title, content, delivery_path):
+    return (TEMPLATE.replace('@@TITLE@@', title)
+            .replace('@@DELIVERY@@', delivery_path)
+            .replace('@@DOCUMENT@@', content.strip()))
+
+
+def render_scoring_protocol(text):
+    article = markdown.markdown(text)
+    document = f'''<main class="frame protocol">
+    <nav class="back"><a href="../../02_2028洛杉矶预测/index.html#neutral-interval-reading">← 返回中性主榜与区间</a></nav>
+    <article>{article}</article>
+    <footer class="protocol-links">
+      <a href="2028中性主榜逐队区间.csv" download>下载逐队区间</a>
+      <a href="冻结评分池.csv" download>下载冻结评分池</a>
+      <a href="冻结清单.json" download>下载校验清单</a>
+      <a href="赛后评分协议.md" download>下载 Markdown 原文</a>
+    </footer>
+  </main>'''
+    return render_document('2028 中性主榜区间冻结与赛后评分协议', document, '../../../')
+
+
 def render_review(text):
     page = BeautifulSoup(markdown.markdown(text, extensions=['tables']), 'html.parser')
     page.h1.decompose()
@@ -185,10 +207,20 @@ def render_review(text):
             row_head.name = 'th'
             row_head['scope'] = 'row'
 
-    return TEMPLATE.replace('@@OUTLINE@@', ''.join(outline)).replace('@@CONTENT@@', str(page).strip())
+    document = f'''  <main class="frame" id="review-top">
+    <header class="intro"><a class="back" href="00_先看这里.html">← 返回提交材料</a><h1>三项交付复核</h1></header>
+    <nav class="outline" aria-label="复核目录">{''.join(outline)}</nav>
+    {str(page).strip()}
+  </main>
+  <footer><div class="frame"><span>燕山大学 · 晓组织</span><a href="#review-top">返回页首 ↑</a></div></footer>'''
+    return render_document('三项交付复核', document, '../')
 
 
 if __name__ == '__main__':
-    review = Path(__file__).resolve().parents[2] / '交付文件/最终提交材料/三项交付复核'
+    delivery = Path(__file__).resolve().parents[2] / '交付文件'
+    review = delivery / '最终提交材料/三项交付复核'
     review.with_suffix('.html').write_text(render_review(review.with_suffix('.md').read_text(encoding='utf-8')),
                                            encoding='utf-8')
+    protocol = delivery / '任务四_开放创作/05_满分升级/18_中性主榜区间冻结/赛后评分协议.md'
+    protocol.with_suffix('.html').write_text(render_scoring_protocol(protocol.read_text(encoding='utf-8')),
+                                              encoding='utf-8')
