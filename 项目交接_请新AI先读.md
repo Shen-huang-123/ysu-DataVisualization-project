@@ -1,6 +1,6 @@
 # 百年圣火｜项目交接与当前状态
 
-2026-12-03 三项交付复核页加入三段目录、深浅主题、共享表格样式及原文入口。沿用现有 Markdown 数据，由 render_delivery_review.py 排版，verify_delivery_boundaries.py 在复算时调用同一个排版函数。
+2026-12-03 三项交付复核页加入三段目录、深浅主题、共享表格样式及原文入口。顶部使用作品统一导航，返回提交材料入口位于标题上方。沿用现有 Markdown 数据，由 render_delivery_review.py 排版，verify_delivery_boundaries.py 在复算时调用同一个排版函数。
 
 2026-12-03 预测看板历史情景区调整了深浅主题标题、筛选布局、指标分隔线与榜单。手机保留每队区间。样式在 forecast-reading.css，中文控件标签由 layout_forecast_dashboard.py 生成。导出按钮沿用细描边和键盘焦点样式。模型对照改为透明筛选栏与细条线，手机保留模型差值。
 

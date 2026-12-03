@@ -24,7 +24,7 @@ TEMPLATE = """<!doctype html>
         saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
     } catch {}
   </script>
-  <link rel="stylesheet" href="../共享组件/unified-tables.css">
+  <link rel="stylesheet" href="../共享组件/integrated-nav.css?v=9">
   <style>
     :root {
       color-scheme: light;
@@ -43,21 +43,33 @@ TEMPLATE = """<!doctype html>
       --accent: #e3c98e;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.75 "Microsoft YaHei", system-ui, sans-serif; }
+    body { margin: 0; padding-top: 78px; background: var(--paper); color: var(--ink); font: 16px/1.75 "Microsoft YaHei", system-ui, sans-serif; }
     .frame { width: min(100% - 2 * clamp(18px, 6vw, 90px), 1100px); margin-inline: auto; }
-    .topbar { border-bottom: 1px solid var(--rule); }
-    .topbar .frame, footer .frame { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; flex-wrap: wrap; }
+    #xz-nav { position: fixed; z-index: 21; display: flex; align-items: center; justify-content: space-between; }
+    #xz-nav .xz-links { display: flex; align-items: center; white-space: nowrap; }
+    #xz-nav button { cursor: pointer; }
+    .nav-surface { position: fixed; inset: 0 0 auto; height: 78px; z-index: 20; background: var(--paper); }
+    #xz-progress {
+      position: fixed; inset: 77px 0 auto; z-index: 22; height: 2px;
+      background: linear-gradient(90deg,#5489a1 20%,#bea576 20% 40%,#c4c8c0 40% 60%,#709e8e 60% 80%,#b76f78 80%);
+      transform: scaleX(0); transform-origin: left; pointer-events: none;
+    }
+    #xz-menu { position: fixed; inset: 78px clamp(20px,4vw,70px) auto auto; z-index: 23; isolation: isolate; }
+    #xz-menu::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); border: 1px solid var(--rule); }
+    #xz-menu[hidden] { display: none; }
+    @media (max-width: 860px) { #xz-nav .xz-links > a { display: none; } }
+    footer .frame { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; flex-wrap: wrap; }
     a { color: var(--accent); text-underline-offset: .24em; }
     a:hover { color: var(--ink); }
     a:focus-visible, button:focus-visible, .review-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .topbar a, .topbar button, footer a { display: inline-flex; align-items: center; min-height: 44px; }
-    .topbar button { border: 0; padding: 0 .3rem; color: var(--muted); background: transparent; font: inherit; cursor: pointer; }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; }
+    .back { display: inline-flex; margin-bottom: 1rem; font-size: .9rem; }
     .intro { padding-block: clamp(2.8rem, 7vw, 6rem) clamp(1.8rem, 4vw, 3.25rem); }
     .intro p { margin: 0 0 .6rem; color: var(--muted); font-size: .9rem; }
     h1 { margin: 0; font: 700 clamp(2.3rem, 7vw, 4.6rem)/1.08 "Microsoft YaHei", system-ui, sans-serif; }
     .outline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--rule); }
     .outline a { padding: .85rem .6rem .85rem 0; text-decoration-thickness: 1px; }
-    section { padding-block: clamp(1.8rem, 5vw, 3.6rem); scroll-margin-top: 1rem; border-bottom: 1px solid var(--rule); }
+    section { padding-block: clamp(1.8rem, 5vw, 3.6rem); scroll-margin-top: 5.5rem; border-bottom: 1px solid var(--rule); }
     h2 { margin: 0 0 .7rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.25; }
     section > p { max-width: 75ch; margin-block: .9rem; }
     section > p:has(a) { display: flex; flex-wrap: wrap; gap: .35rem .65rem; }
@@ -72,7 +84,8 @@ TEMPLATE = """<!doctype html>
       .review-table th[scope=row] { width: 6rem; }
     }
     @media print {
-      .topbar, .outline, footer { display: none; }
+      #xz-nav, #xz-menu, #xz-progress, .nav-surface, .outline, footer { display: none; }
+      body { padding-top: 0; }
       .frame { width: 100%; }
       .intro, section { padding-block: .75rem; }
       tr { break-inside: avoid; }
@@ -80,26 +93,37 @@ TEMPLATE = """<!doctype html>
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="frame">
-      <a href="00_先看这里.html">← 返回提交材料</a>
-      <button type="button" id="theme" aria-pressed="false">深色模式</button>
+  <div class="nav-surface" aria-hidden="true"></div>
+  <nav aria-label="作品导航" id="xz-nav">
+    <a class="xz-brand" href="../../index.html"><span class="xz-mark">晓</span><span>奥运数据观察</span></a>
+    <div class="xz-links">
+      <a href="../任务一_数据体检/index.html">01 数据体检</a>
+      <a href="../任务二_百年全景/05_交互总览/index.html">02 百年全景</a>
+      <a href="../任务三_专题深挖/统一中文入口/index.html">03 专题深挖</a>
+      <a href="../任务四_开放创作/index.html">04 洛杉矶2028</a>
+      <button type="button" id="xz-theme" aria-label="切换深色模式" aria-pressed="false">☾</button>
+      <button type="button" id="xz-menu-button" aria-controls="xz-menu" aria-expanded="false">目录 ☰</button>
     </div>
-  </header>
+  </nav>
+  <div id="xz-progress" aria-hidden="true"></div>
+  <aside id="xz-menu" aria-label="探索全部作品" hidden></aside>
   <main class="frame">
-    <header class="intro"><p>数说奥运 · 最终提交材料</p><h1>三项交付复核</h1></header>
+    <header class="intro"><a class="back" href="00_先看这里.html">← 返回提交材料</a><h1>三项交付复核</h1></header>
     <nav class="outline" aria-label="复核目录">@@OUTLINE@@</nav>
     @@CONTENT@@
   </main>
   <footer><div class="frame"><span>燕山大学 · 晓组织</span><a href="三项交付复核.md">打开 Markdown 原文 ↗</a></div></footer>
+  <script defer src="../共享组件/integrated-nav.js?v=5"></script>
   <script defer src="../共享组件/table-interactions.js"></script>
   <script>
-    const theme = document.getElementById('theme');
+    const theme = document.getElementById('xz-theme');
     const root = document.documentElement;
     const applyTheme = dark => {
       root.classList.toggle('xz-dark-preload', dark);
       theme.setAttribute('aria-pressed', String(dark));
-      theme.textContent = dark ? '切换浅色' : '切换深色';
+      document.body.classList.toggle('xz-dark', dark);
+      theme.textContent = dark ? '☀' : '☾';
+      theme.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
     };
     applyTheme(root.classList.contains('xz-dark-preload'));
     theme.addEventListener('click', () => {
@@ -107,6 +131,30 @@ TEMPLATE = """<!doctype html>
       applyTheme(dark);
       try { localStorage.setItem('xz-theme', dark ? 'dark' : 'light'); } catch {}
     });
+    const menu = document.getElementById('xz-menu');
+    const menuButton = document.getElementById('xz-menu-button');
+    const showMenu = open => {
+      menu.hidden = !open;
+      menuButton.setAttribute('aria-expanded', String(open));
+    };
+    menuButton.addEventListener('click', () => showMenu(menu.hidden));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !menu.hidden) {
+        showMenu(false);
+        menuButton.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!menu.hidden && !menu.contains(event.target) && !menuButton.contains(event.target)) showMenu(false);
+    });
+    const progress = document.getElementById('xz-progress');
+    const updateProgress = () => {
+      const distance = root.scrollHeight - innerHeight;
+      progress.style.transform = 'scaleX(' + (distance > 0 ? scrollY / distance : 0) + ')';
+    };
+    addEventListener('scroll', updateProgress, {passive: true});
+    addEventListener('resize', updateProgress);
+    updateProgress();
   </script>
 </body>
 </html>
