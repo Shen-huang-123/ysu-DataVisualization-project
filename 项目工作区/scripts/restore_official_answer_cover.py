@@ -19,7 +19,7 @@ def publish():
         5: next(p.text for p in old if p.text.startswith('张子涵，')),
         6: next(p.text for p in old if p.text.startswith('陈旭，')),
         7: next(p.text.split('：', 1)[1] for p in old if p.text.startswith(('使用工具：','使用的分析工具'))),
-        8: '待核算（协作周期为2026年10月29日至12月3日，含首尾共36个自然日）',
+        8: '36 个自然日（2026 年 10 月 29 日至 12 月 3 日，含首尾）',
         9: next(p.text.split('：', 1)[1] for p in old if p.text.startswith('作品视频链接')),
     }
     first_pass = len(doc.sections) == 1
@@ -36,6 +36,9 @@ def publish():
         for run in paragraph.runs:
             if not run.bold:
                 run.text = ''
+        if i == 8:
+            label = next(run for run in paragraph.runs if run.bold and run.text.startswith('共计耗费时间'))
+            label.text = '共计耗费时间：'
         run = paragraph.add_run(values[i])
         run.bold = False
     split = abstract.insert_paragraph_before()
