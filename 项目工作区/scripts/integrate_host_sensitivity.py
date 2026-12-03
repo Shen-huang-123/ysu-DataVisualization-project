@@ -49,7 +49,7 @@ def block(parent):
     return '<!-- HOST_SOURCE_START -->'+style+f'<section id="host-source-sensitivity"><h2>{headline}</h2><p>{intro}</p><img loading="lazy" src="{rel}/主场来源敏感性.png" alt="同15个主办案例三情景的平均差值与区间均为正"><h3>反例：巴西的“相对优势”取决于怎么比较</h3><p>{counter}</p>'+table()+f'<details><summary>为什么这不是原模型的“官方修正版”？</summary><p>{method}</p><p>{boundary}</p></details><p><a href="{rel}/三方案逐主办案例.csv" download>下载逐案例结果</a> · <a href="{rel}/主场来源与口径敏感性说明.md">方法与输入记录</a> · <a href="{rel}/主场来源与口径敏感性补充报告.pdf">PDF补充报告</a></p></section><!-- HOST_SOURCE_END -->'
 
 if '--pdf-only' not in sys.argv:
-    paths=[BASE/'index.html',BASE/'S1东道主分析.html',ROOT/'交付文件/任务二_百年全景/05_交互总览/index.html',T3/'统一中文入口/index.html']
+    paths=[BASE/'index.html',BASE/'S1东道主分析.html',T3/'统一中文入口/index.html']
     for p in paths:
         text=p.read_text(encoding='utf-8');text=re.sub(r'<!-- HOST_SOURCE_START -->.*?<!-- HOST_SOURCE_END -->','',text,flags=re.S)
         assert '</body>' in text.lower()
