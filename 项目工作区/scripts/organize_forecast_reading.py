@@ -4,6 +4,7 @@ No prediction data or old control IDs are changed.
 """
 from pathlib import Path
 import os
+import runpy
 from bs4 import BeautifulSoup,Tag
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -62,5 +63,8 @@ for rel in PAGES:
         el=s.new_tag(tag)
         if tag=='link':el['rel']='stylesheet';el['href']=uri+('?v=source-canvas' if rel=='05_满分升级/11_官方来源门控预测/index.html' else '');s.head.append(el)
         else:el['src']=uri;el['defer']='';s.body.append(el)
+    if rel == '01_交互式Dashboard/index.html':
+        dashboard = runpy.run_path(str(Path(__file__).with_name('layout_forecast_dashboard.py')))
+        dashboard['layout_dashboard'](s)
     p.write_text(str(s),encoding='utf-8')
 print('Current reading and legacy scenarios separated on six forecast pages.')
