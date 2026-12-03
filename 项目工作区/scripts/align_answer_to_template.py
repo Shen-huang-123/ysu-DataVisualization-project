@@ -5,6 +5,8 @@ import argparse
 from docx import Document
 from docx.shared import Pt
 
+from answer_video_link import COMPLETE, VIDEO_URL, set_video_link
+
 ROOT = Path(__file__).resolve().parents[2]
 ANSWER = ROOT / '交付文件/最终提交材料/数说奥运_晓组织_正式答卷.docx'
 
@@ -53,7 +55,7 @@ def compact_final_section(doc):
     if len(entries) == 6:
         lines = (
             '☑ 正式答卷（Word／PDF）　☑ 可复现代码与 README　☑ A2 海报及作品总入口',
-            '☑ 外部补充数据说明　☑ 参考资料与数据来源　□ B站演示视频链接待填写',
+            f'☑ 外部补充数据说明　☑ 参考资料与数据来源　{COMPLETE}',
         )
         for paragraph, text in zip(entries, lines):
             replace_text(paragraph, text)
@@ -74,11 +76,13 @@ def align(path):
         paragraph._p.getparent().remove(paragraph._p)
     first_answer = next(p for p in doc.paragraphs if p.text.startswith('核心统计') or p.text.startswith('特殊届次与身份'))
     first_answer.insert_paragraph_before(SOURCES, style=first_answer.style)
-    video = next(p for p in doc.paragraphs if p.text.startswith('作品视频链接：'))
-    replace_text(video, '作品视频链接（B站）：待填写')
+    video = next(p for p in doc.paragraphs if p.text.startswith('作品视频链接'))
+    if not video._p.xpath('./w:hyperlink'):
+        replace_text(video, f'作品视频链接（B站）：{VIDEO_URL}')
     forecast = next(p for p in doc.paragraphs if p.text.startswith('不确定性：新基准'))
     forecast.insert_paragraph_before(DIAGNOSTIC, style=forecast.style)
     compact_final_section(doc)
+    set_video_link(doc)
     doc.save(path)
 
 

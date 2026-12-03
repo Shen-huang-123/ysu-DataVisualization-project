@@ -4,6 +4,8 @@ from docx.shared import Cm, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.style import WD_STYLE_TYPE
 
+from answer_video_link import COMPLETE, VIDEO_URL, set_video_link
+
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = ROOT / '资料文件/原始资料/数说奥运_答卷模板.docx'
 OUT = ROOT / '交付文件/最终提交材料/数说奥运_晓组织_正式答卷.docx'
@@ -38,7 +40,7 @@ put(5, '张子涵，学号 202411050210，贡献度 60%')
 put(6, '陈旭，学号 202411070063，贡献度 40%')
 put(7, '使用工具：Python（pandas、NumPy、Matplotlib、scikit-learn、python-docx）、HTML/CSS/JavaScript、Playwright；AI 工具用于代码辅助、文字校对和界面开发，数据计算与结论由可复现脚本核查。')
 put(8, '共计耗费时间：36天（2026年10月29日至2026年12月3日，含首尾日期，按自然日计算）')
-put(9, '作品视频链接：待补（参赛队自行录制并上传后填写）')
+put(9, f'作品视频链接（B站）：{VIDEO_URL}')
 clear(10)
 
 put(15, '研究对象为 1896—2024 年夏季奥运原始表 252,565 行、11 列。原始文件只读保留，新增归一字段和质量标记；主分析排除 1906 年。审计代码、检查结果及清洗数据见交付文件/任务一_数据体检。', True)
@@ -91,7 +93,7 @@ put(88, '☑ 答卷：本文件（Word）；如需 PDF，请从 Word 导出。')
 put(89, '☑ 可复现代码与 README：交付文件/任务一至任务四的代码目录、运行入口及说明。')
 put(90, '☑ A2 海报与交互作品：最终提交材料/海报及作品总入口。')
 put(91, '☑ 外部补充数据说明：任务一官方 329 小项资料及任务四新增运动、主场来源，见各方法文档。')
-put(92, '□ 演示视频：由参赛队自行录制，提交前补链接。')
+put(92, COMPLETE)
 put(93, '☑ 参考资料与来源：任务一来源说明、任务四预测方法文档及各专题报告。')
 clear(95)
 
@@ -110,5 +112,6 @@ for idx in (12, 25, 60, 74):
             run.font.size = Pt(15)
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
+set_video_link(d)
 d.save(OUT)
 print(OUT)

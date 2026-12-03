@@ -20,7 +20,9 @@ def set_video_link(doc):
         link.set(qn('r:id'), paragraph.part.relate_to(VIDEO_URL, RT.HYPERLINK, is_external=True))
         value._r.addnext(link)
         run = deepcopy(value._r)
-        value.text = ''
+        # The initial generator keeps the label and URL in a single run.
+        prefix, separator, _ = value.text.partition('：')
+        value.text = prefix + separator if value.text.startswith('作品视频链接') else ''
         link.append(run)
         linked = Run(run, paragraph)
         linked.text = VIDEO_URL
