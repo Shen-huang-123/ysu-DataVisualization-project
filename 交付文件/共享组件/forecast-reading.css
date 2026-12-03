@@ -46,13 +46,13 @@ html body.ip-forecast.photo-editorial > header.photo-editorial-hero {
   padding-top: clamp(90px, 13svh, 160px) !important;
   background-size: cover !important;
 }
-/* Match the work homepage paper and deep teal, including the cover fade target. */
+/* Match the main task pages in both themes. The shared cover fade reads this surface. */
 html body.ip-forecast.photo-editorial {
-  background-color: #f1eee6 !important;
+  background-color: #f5f1e8 !important;
 }
 html body.ip-forecast.photo-editorial.xz-dark,
 html.xz-dark-preload body.ip-forecast.photo-editorial {
-  background-color: #071b21 !important;
+  background-color: #0b1d24 !important;
 }
 /* Prediction dashboard reading route. */
 .dashboard-reading-nav {
