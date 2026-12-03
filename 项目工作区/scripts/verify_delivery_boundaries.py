@@ -3,7 +3,7 @@ from hashlib import sha256
 import json, math, os, re
 import numpy as np
 import pandas as pd
-import markdown
+from render_delivery_review import render_review
 
 root = Path(__file__).resolve().parents[2]
 delivery = root/'交付文件'
@@ -100,8 +100,7 @@ S7 的 53 项保守队列估计为 {point:+.2f} 个百分点，95% 区间 [{lo:+
 复算命令：`py 项目工作区/scripts/verify_delivery_boundaries.py`。
 """
 (out/'三项交付复核.md').write_text(text,encoding='utf8')
-html=markdown.markdown(text,extensions=['tables'])
-(out/'三项交付复核.html').write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三项交付复核</title><style>html{color-scheme:light dark}body{margin:2rem auto;padding:0 1rem;max-width:68rem;font:16px/1.8 system-ui}th,td{text-align:left;padding:.55rem;border-bottom:1px solid #8998}table{border-collapse:collapse}</style><main>'+html+'</main></html>',encoding='utf8')
+(out/'三项交付复核.html').write_text(render_review(text),encoding='utf8')
 
 # Small explicit entry links survive regeneration by rerunning this check.
 review = out/'三项交付复核.html'

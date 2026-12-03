@@ -1,70 +1,168 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三项交付复核</title><style>html{color-scheme:light dark}body{margin:2rem auto;padding:0 1rem;max-width:68rem;font:16px/1.8 system-ui}th,td{text-align:left;padding:.55rem;border-bottom:1px solid #8998}table{border-collapse:collapse}</style><main><h1>提交前复核 · 赛题 2.4、预测版本与证据边界</h1>
-<h2>任务一 · 六项逐条核对</h2>
-<table>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>三项交付复核｜数说奥运</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('xz-theme');
+      document.documentElement.classList.toggle('xz-dark-preload',
+        saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="../共享组件/unified-tables.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f1e8;
+      --ink: #172b34;
+      --muted: #50676d;
+      --rule: #a9b2ae;
+      --accent: #765925;
+    }
+    :root.xz-dark-preload {
+      color-scheme: dark;
+      --paper: #0b1d24;
+      --ink: #eaf2ee;
+      --muted: #b1c1bf;
+      --rule: #4e6266;
+      --accent: #e3c98e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.75 "Microsoft YaHei", system-ui, sans-serif; }
+    .frame { width: min(100% - 2 * clamp(18px, 6vw, 90px), 1100px); margin-inline: auto; }
+    .topbar { border-bottom: 1px solid var(--rule); }
+    .topbar .frame, footer .frame { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; flex-wrap: wrap; }
+    a { color: var(--accent); text-underline-offset: .24em; }
+    a:hover { color: var(--ink); }
+    a:focus-visible, button:focus-visible, .review-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .topbar a, .topbar button, footer a { display: inline-flex; align-items: center; min-height: 44px; }
+    .topbar button { border: 0; padding: 0 .3rem; color: var(--muted); background: transparent; font: inherit; cursor: pointer; }
+    .intro { padding-block: clamp(2.8rem, 7vw, 6rem) clamp(1.8rem, 4vw, 3.25rem); }
+    .intro p { margin: 0 0 .6rem; color: var(--muted); font-size: .9rem; }
+    h1 { margin: 0; font: 700 clamp(2.3rem, 7vw, 4.6rem)/1.08 "Microsoft YaHei", system-ui, sans-serif; }
+    .outline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--rule); }
+    .outline a { padding: .85rem .6rem .85rem 0; text-decoration-thickness: 1px; }
+    section { padding-block: clamp(1.8rem, 5vw, 3.6rem); scroll-margin-top: 1rem; border-bottom: 1px solid var(--rule); }
+    h2 { margin: 0 0 .7rem; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.25; }
+    section > p { max-width: 75ch; margin-block: .9rem; }
+    section > p:has(a) { display: flex; flex-wrap: wrap; gap: .35rem .65rem; }
+    .review-table { overflow-x: auto; margin-block: 1.1rem; }
+    .review-table th[scope=row] { width: 12rem; }
+    .review-table td, .review-table th { overflow-wrap: anywhere; }
+    code { color: var(--muted); overflow-wrap: anywhere; }
+    footer .frame { color: var(--muted); font-size: .85rem; padding-block: .75rem; }
+    @media (max-width: 560px) {
+      .outline { grid-template-columns: 1fr; }
+      .outline a + a { border-top: 1px solid var(--ut-line); }
+      .review-table th[scope=row] { width: 6rem; }
+    }
+    @media print {
+      .topbar, .outline, footer { display: none; }
+      .frame { width: 100%; }
+      .intro, section { padding-block: .75rem; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame">
+      <a href="00_先看这里.html">← 返回提交材料</a>
+      <button type="button" id="theme" aria-pressed="false">深色模式</button>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="intro"><p>数说奥运 · 最终提交材料</p><h1>三项交付复核</h1></header>
+    <nav class="outline" aria-label="复核目录"><a href="#data-check">赛题 2.4 数据检查</a><a href="#forecast-version">当前预测版本</a><a href="#evidence-boundary">统计边界复核</a></nav>
+    <section aria-labelledby="data-check-title" id="data-check"><h2 id="data-check-title">任务一 · 六项逐条核对</h2>
+<div aria-label="赛题六项核对" class="review-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
-<th>要求</th>
-<th>处理与复核结果</th>
+<th scope="col">要求</th>
+<th scope="col">处理与复核结果</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Q1 奖牌双口径</td>
+<th scope="row">Q1 奖牌双口径</th>
 <td>运动员获奖记录共 38,818 行。巴黎美国 131 条金牌行、荷兰 67 条，与官方小项口径的 40 金、15 金分开；官方逐项表单列，共 329 行。</td>
 </tr>
 <tr>
-<td>Q2 体育大类漂移</td>
+<th scope="row">Q2 体育大类漂移</th>
 <td>保留 Sport 原字段，按归一映射与解析状态统计，核出 89 条逗号拼接记录。</td>
 </tr>
 <tr>
-<td>Q3 小项泛化</td>
+<th scope="row">Q3 小项泛化</th>
 <td>归一表标记 8,515 条语境依赖记录，按运动大类与性别分析；6072 是旧的严格词表计数。巴黎小项使用独立逐项表。</td>
 </tr>
 <tr>
-<td>Q4 姓名与 ID</td>
+<th scope="row">Q4 姓名与 ID</th>
 <td>12,883 个编号对应多个姓名；姓名和编号警报只用于定位复核候选，个体历史排行不按原始姓名直接发布。</td>
 </tr>
 <tr>
-<td>Q5 特殊历史记录</td>
+<th scope="row">Q5 特殊历史记录</th>
 <td>1906 的 458 条获奖行保留在原始行，排除在主分析外；1956 保留墨尔本与斯德哥尔摩并合计一届。按原 NOC 区分历史政体、AIN 与 EOR。2024 EOR 仅一条原始获奖记录，保留其来源姓名并按代表团统计。1980 与 1984 的参赛代码数分别为 80 与 140，核对了相应缺席。</td>
 </tr>
 <tr>
-<td>Q6 团体与并列</td>
+<th scope="row">Q6 团体与并列</th>
 <td>按年、小项、奖牌色核出 5,080 个多行组，按年、小项核出 34 个只出现一种奖牌色的小项。保留原行，历史小项去重只作代理；金银铜行数分别为 13,002、12,746、13,070。</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><a href="../任务一_数据体检/01_报告与说明/01_数据质量与口径说明书.html">任务一说明书</a> · <a href="../任务一_数据体检/05_数据问题影响账本/数据问题影响账本.html">问题影响账本</a></p>
-<h2>当前预测版本</h2>
+</section><section aria-labelledby="forecast-version-title" id="forecast-version"><h2 id="forecast-version-title">当前预测版本</h2>
 <p>2026-11-30-v1 使用同一份 212 队中性主榜，1120 槽为条件总池。已核验冻结清单中的哈希，以及逐队上下限与评分池的队伍、分组一致。旧榜、项目级集成和旧区间在历史情景里阅读。</p>
 <p><a href="../任务四_开放创作/02_2028洛杉矶预测/index.html#neutral-interval-reading">现行主榜与冻结区间</a> · <a href="../任务四_开放创作/05_满分升级/18_中性主榜区间冻结/赛后评分协议.html">赛后评分协议</a></p>
-<h2>统计边界复核</h2>
+</section><section aria-labelledby="evidence-boundary-title" id="evidence-boundary"><h2 id="evidence-boundary-title">统计边界复核</h2>
 <p>S7 的 53 项保守队列估计为 -7.70 个百分点，95% 区间 [-16.35, +0.79]。逐一移除其中任意一个小项再复算，点估计范围 [-9.29, -6.41]，46/53 个区间上限达到零。复算沿用原时段及 10,000 次按小项成组重抽样。</p>
 <p>巴黎回测只改变历史校准届次，巴黎点预测、评分池和分组阈值固定。下表是敏感性检查，冻结的 2028 区间继续沿用其既定规则。</p>
-<table>
+<div aria-label="巴黎回测区间覆盖率" class="review-table" role="region" tabindex="0"><table>
 <thead>
 <tr>
-<th>巴黎回测校准届次</th>
-<th>全体</th>
-<th>预测至少 5 槽</th>
+<th scope="col">巴黎回测校准届次</th>
+<th scope="col">全体</th>
+<th scope="col">预测至少 5 槽</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>2012</td>
+<th scope="row">2012</th>
 <td>158/212（74.5%）</td>
 <td>29/43（67.4%）</td>
 </tr>
 <tr>
-<td>2016</td>
+<th scope="row">2016</th>
 <td>156/212（73.6%）</td>
 <td>35/43（81.4%）</td>
 </tr>
 <tr>
-<td>2012、2016</td>
+<th scope="row">2012、2016</th>
 <td>160/212（75.5%）</td>
 <td>31/43（72.1%）</td>
 </tr>
 </tbody>
-</table>
-<p>复算命令：<code>py 项目工作区/scripts/verify_delivery_boundaries.py</code>。</p></main></html>
+</table></div>
+<p>复算命令：<code>py 项目工作区/scripts/verify_delivery_boundaries.py</code>。</p></section>
+  </main>
+  <footer><div class="frame"><span>燕山大学 · 晓组织</span><a href="三项交付复核.md">打开 Markdown 原文 ↗</a></div></footer>
+  <script defer src="../共享组件/table-interactions.js"></script>
+  <script>
+    const theme = document.getElementById('theme');
+    const root = document.documentElement;
+    const applyTheme = dark => {
+      root.classList.toggle('xz-dark-preload', dark);
+      theme.setAttribute('aria-pressed', String(dark));
+      theme.textContent = dark ? '切换浅色' : '切换深色';
+    };
+    applyTheme(root.classList.contains('xz-dark-preload'));
+    theme.addEventListener('click', () => {
+      const dark = !root.classList.contains('xz-dark-preload');
+      applyTheme(dark);
+      try { localStorage.setItem('xz-theme', dark ? 'dark' : 'light'); } catch {}
+    });
+  </script>
+</body>
+</html>
