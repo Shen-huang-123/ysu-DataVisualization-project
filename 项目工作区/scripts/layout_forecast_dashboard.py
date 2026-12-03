@@ -20,7 +20,7 @@ def fragment(markup):
 
 def layout_dashboard(page):
     reading_style = page.select_one('link[href*="forecast-reading.css"]')
-    reading_style['href'] = '../../共享组件/forecast-reading.css?v=history-export-control'
+    reading_style['href'] = '../../共享组件/forecast-reading.css?v=history-model-comparison'
 
     if not page.select_one('link[href*="unified-tables.css"]'):
         page.head.append(page.new_tag('link', rel='stylesheet', href='../../共享组件/unified-tables.css', id='unified-tables'))
