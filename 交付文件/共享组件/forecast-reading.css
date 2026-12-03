@@ -136,6 +136,31 @@ body.ip-forecast #legacy-scenarios > .控制 :is(select, input, button) {
   min-height: 44px;
   font-size: .9rem;
 }
+body.ip-forecast #legacy-scenarios > .控制 #导出#导出 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 48px;
+  padding: .5rem .9rem;
+  border: 1px solid color-mix(in srgb, var(--ut-ink) 34%, transparent) !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--ut-ink) !important;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: none;
+  transform: none;
+}
+body.ip-forecast #legacy-scenarios > .控制 #导出#导出::before {
+  content: "↓" / "";
+  color: var(--ut-gold);
+  font-size: 1.05em;
+}
+body.ip-forecast #legacy-scenarios > .控制 #导出#导出:is(:hover, :focus-visible) {
+  border-color: var(--ut-gold) !important;
+  background: color-mix(in srgb, var(--ut-gold) 10%, transparent) !important;
+}
 body.ip-forecast #legacy-scenarios > .卡组 {
   gap: 0 !important;
   border-bottom: 1px solid var(--history-line);
