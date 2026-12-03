@@ -64,6 +64,7 @@ TEMPLATE = """<!doctype html>
     a:focus-visible, button:focus-visible, .review-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     footer a { display: inline-flex; align-items: center; min-height: 44px; }
     .back { display: inline-flex; margin-bottom: 1rem; font-size: .9rem; }
+    #review-top { scroll-margin-top: 78px; }
     .intro { padding-block: clamp(2.8rem, 7vw, 6rem) clamp(1.8rem, 4vw, 3.25rem); }
     .intro p { margin: 0 0 .6rem; color: var(--muted); font-size: .9rem; }
     h1 { margin: 0; font: 700 clamp(2.3rem, 7vw, 4.6rem)/1.08 "Microsoft YaHei", system-ui, sans-serif; }
@@ -107,12 +108,12 @@ TEMPLATE = """<!doctype html>
   </nav>
   <div id="xz-progress" aria-hidden="true"></div>
   <aside id="xz-menu" aria-label="探索全部作品" hidden></aside>
-  <main class="frame">
+  <main class="frame" id="review-top">
     <header class="intro"><a class="back" href="00_先看这里.html">← 返回提交材料</a><h1>三项交付复核</h1></header>
     <nav class="outline" aria-label="复核目录">@@OUTLINE@@</nav>
     @@CONTENT@@
   </main>
-  <footer><div class="frame"><span>燕山大学 · 晓组织</span><a href="三项交付复核.md">打开 Markdown 原文 ↗</a></div></footer>
+  <footer><div class="frame"><span>燕山大学 · 晓组织</span><a href="#review-top">返回页首 ↑</a></div></footer>
   <script defer src="../共享组件/integrated-nav.js?v=5"></script>
   <script defer src="../共享组件/table-interactions.js"></script>
   <script>
