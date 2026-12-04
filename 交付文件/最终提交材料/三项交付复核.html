@@ -45,6 +45,8 @@
     #xz-menu { position: fixed; inset: 78px clamp(20px,4vw,70px) auto auto; z-index: 23; isolation: isolate; }
     #xz-menu::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); border: 1px solid var(--rule); }
     #xz-menu[hidden] { display: none; }
+    body:has(>#review-top) #xz-menu::before { content: none; }
+    body:has(>#review-top) #xz-menu a { text-decoration: none; }
     @media (max-width: 860px) { #xz-nav .xz-links > a { display: none; } }
     footer .frame { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; flex-wrap: wrap; }
     a { color: var(--accent); text-underline-offset: .24em; }
