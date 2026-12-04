@@ -66,7 +66,7 @@ for rel in PAGES:
         if tag=='link':
             revisions={
                 '05_满分升级/11_官方来源门控预测/index.html':'source-canvas',
-                '05_满分升级/09_赛前条件回放/index.html':'replay-inset',
+                '05_满分升级/09_赛前条件回放/index.html':'replay-canvas',
             }
             revision=revisions.get(rel)
             el['rel']='stylesheet'

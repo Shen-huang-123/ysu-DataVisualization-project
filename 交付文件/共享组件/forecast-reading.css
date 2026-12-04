@@ -19,6 +19,26 @@ html body.forecast-replay-page>section:is(#forecast-same-unit,#project-model-aud
  scroll-margin-top:96px;
 }
 
+@media screen {
+  html body.forecast-replay-page {
+    --replay-paper: #f4f2ec;
+    --replay-wash: #dce8e6;
+    background-color: var(--replay-paper) !important;
+  }
+  html.xz-dark-preload body.forecast-replay-page,
+  html[data-supp-theme=dark] body.forecast-replay-page,
+  html body.forecast-replay-page.xz-dark {
+    --replay-paper: #132028;
+    --replay-wash: #20343e;
+  }
+  html body.forecast-replay-page .oa-world {
+    background: radial-gradient(ellipse 88% 66% at 48% -14%, var(--replay-wash), transparent 82%) var(--replay-paper);
+  }
+  html body.forecast-replay-page :is(.oa-light, .oa-grain, .oa-landscape, .ed-particles) {
+    display: none !important;
+  }
+}
+
 html body.forecast-source-page>main{padding-top:18px!important}
 html body.forecast-source-page>main>#project-reading-policy{
  margin-top:0!important;padding-top:8px!important;border-top:0!important;
