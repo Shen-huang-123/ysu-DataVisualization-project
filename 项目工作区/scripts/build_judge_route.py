@@ -31,7 +31,7 @@ parts=['<h1>从问题出发，完整探索证据链</h1><p>以讲清问题、方
 parts+=['<a href="#step-'+str(i+1)+'">'+str(i+1)+' '+escape(x['title'])+'</a>' for i,x in enumerate(steps)];parts+=['</nav><p id="judge-position" aria-live="polite"></p>']
 for i,x in enumerate(steps):
     parts.append(f'<section class="judge-step" id="step-{i+1}" aria-labelledby="judge-title-{i+1}"><p>第 {i+1} 站 · 评审探索</p><h2 id="judge-title-{i+1}" tabindex="-1">{x["title"]}</h2><p><strong>从问题开始：</strong>{x["question"]}</p><p><strong>现场做一次：</strong>{x["action"]}</p><p><strong>方法与口径：</strong>{x["method"]}</p><p><strong>这一步说明：</strong>{x["claim"]}</p><p><strong>反例与边界：</strong>{x["boundary"]}</p><p><a target="_blank" rel="noopener" href="{x["link"]}">{x["label"]}（新标签页）</a> · <a target="_blank" rel="noopener" href="{x["fallback"]}">静态证据回退</a></p></section>')
-parts+=['<div class="judge-actions" hidden><button type="button" id="judge-prev">上一站</button><button type="button" id="judge-next">下一站</button></div><hr><p><a href="核心证据图/三张核心证据图.pdf">三图证据册</a> · <a href="视频/答辩追问与证据定位.html">答辩追问</a> · <a href="提交前检查.html">提交清单</a></p><p>现场回退：三维加载慢时直接使用对应静态证据；不把本机验收称异机实测。视频成片、实际耗时及主办方渠道仍须团队落实。</p>']
+parts+=['<div class="judge-actions" hidden><button type="button" id="judge-prev">上一站</button><button type="button" id="judge-next">下一站</button></div><hr><p><a href="核心证据图/三张核心证据图.pdf">三图证据册</a> · <a href="答辩资料/答辩追问与证据定位.html">答辩追问</a> · <a href="提交前检查.html">提交清单</a></p><p>现场回退：三维加载慢时直接使用对应静态证据；不把本机验收称异机实测。视频成片、实际耗时及主办方渠道仍须团队落实。</p>']
 s=BeautifulSoup((BASE/'00_先看这里.html').read_text(encoding='utf-8'),'html.parser')
 for x in s.select('script,#ox-motion-bridge-style,aside.side'):x.decompose()
 for x in s.select('aside'):x.decompose()
