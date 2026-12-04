@@ -56,6 +56,27 @@ html body main > p > a[href] {
 html body main > p > a[href]:is(:hover, :focus-visible) {
   text-decoration-thickness: 2px;
 }
+
+@media screen {
+  html body {
+    --fa-paper: #f4f2ec;
+    --fa-wash: #dce8e6;
+    --fa-ink: #19343c;
+    background-color: var(--fa-paper) !important;
+    color: var(--fa-ink);
+  }
+  html.xz-dark-preload body, html[data-supp-theme=dark] body, html body.xz-dark {
+    --fa-paper: #132028;
+    --fa-wash: #20343e;
+    --fa-ink: #e9f1ef;
+  }
+  html body .oa-world {
+    background: radial-gradient(ellipse 88% 66% at 48% -14%, var(--fa-wash), transparent 82%) var(--fa-paper);
+  }
+  html body :is(.oa-light, .oa-grain, .oa-landscape, .ed-particles) {
+    display: none !important;
+  }
+}
 '''
     html=f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}｜百年圣火</title><style>{css}</style></head><body><main><small>百年圣火 · 深度检验</small><h1>{title}</h1><p>{lead}</p>{body}</main></body></html>'
     (folder/'index.html').write_text(html,encoding='utf-8')

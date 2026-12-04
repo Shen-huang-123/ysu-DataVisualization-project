@@ -34,6 +34,27 @@ html body main > p > a[href] {
 html body main > p > a[href]:is(:hover, :focus-visible) {
   text-decoration-thickness: 2px;
 }
+
+@media screen {
+  html body {
+    --fa-paper: #f4f2ec;
+    --fa-wash: #dce8e6;
+    --fa-ink: #19343c;
+    background-color: var(--fa-paper) !important;
+    color: var(--fa-ink);
+  }
+  html.xz-dark-preload body, html[data-supp-theme=dark] body, html body.xz-dark {
+    --fa-paper: #132028;
+    --fa-wash: #20343e;
+    --fa-ink: #e9f1ef;
+  }
+  html body .oa-world {
+    background: radial-gradient(ellipse 88% 66% at 48% -14%, var(--fa-wash), transparent 82%) var(--fa-paper);
+  }
+  html body :is(.oa-light, .oa-grain, .oa-landscape, .ed-particles) {
+    display: none !important;
+  }
+}
 </style><!-- UNIFIED_TOPBAR_START --><script id="unified-theme-preload">try{if(localStorage.getItem('xz-theme')==='dark')document.documentElement.classList.add('xz-dark-preload');sessionStorage.removeItem('xz-nav-pending')}catch(e){}document.documentElement.classList.remove('xz-leaving','xz-arriving','xz-reveal')</script><style id="unified-topbar-style">
 html{scrollbar-gutter:stable}
 #xz-nav{box-sizing:border-box!important;position:fixed!important;inset:0 0 auto!important;z-index:1000!important;height:68px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;padding:0 clamp(18px,4.5vw,72px)!important;background:#102e37!important;color:#f5f7f3!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.18)!important;box-shadow:0 5px 20px rgba(9,31,39,.14)!important;backdrop-filter:none!important;font-family:'Microsoft YaHei',system-ui,sans-serif!important;transition:none!important}
