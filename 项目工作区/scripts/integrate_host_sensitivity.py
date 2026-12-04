@@ -46,7 +46,7 @@ def table():
 style='''<style>#host-source-sensitivity{width:auto;max-width:none;margin:2rem clamp(24px,6vw,100px);padding:clamp(24px,3vw,40px) 0;box-sizing:border-box;border-block:1px solid #87999866;font-family:inherit;line-height:1.85}#host-source-sensitivity :is(h2,h3,p){max-width:none!important;width:100%;box-sizing:border-box}#host-source-sensitivity h2{font-size:clamp(22px,3vw,32px);line-height:1.4}#host-source-sensitivity img{display:block;width:100%;max-width:none!important;height:auto;margin:24px 0}#host-source-sensitivity table{width:100%;border-collapse:collapse;font-size:clamp(12px,1.2vw,16px)}#host-source-sensitivity th,#host-source-sensitivity td{padding:10px 4px;text-align:left;border-bottom:1px solid #87999866}#host-source-sensitivity caption{text-align:left}#host-source-sensitivity summary{cursor:pointer;font-weight:600}#host-source-sensitivity a{overflow-wrap:anywhere}</style>'''
 def block(parent):
     rel=Path(os.path.relpath(OUT,parent)).as_posix()
-    return '<!-- HOST_SOURCE_START -->'+style+f'<section id="host-source-sensitivity"><h2>{headline}</h2><p>{intro}</p><img loading="lazy" src="{rel}/主场来源敏感性.png" alt="同15个主办案例三情景的平均差值与区间均为正"><h3>反例：巴西的“相对优势”取决于怎么比较</h3><p>{counter}</p>'+table()+f'<details><summary>为什么这不是原模型的“官方修正版”？</summary><p>{method}</p><p>{boundary}</p></details><p><a href="{rel}/三方案逐主办案例.csv" download>下载逐案例结果</a> · <a href="{rel}/主场来源与口径敏感性说明.md">方法与输入记录</a> · <a href="{rel}/主场来源与口径敏感性补充报告.pdf">PDF补充报告</a></p></section><!-- HOST_SOURCE_END -->'
+    return '<!-- HOST_SOURCE_START -->'+style+f'<section id="host-source-sensitivity"><h2>{headline}</h2><p>{intro}</p><img loading="lazy" src="{rel}/主场来源敏感性.png" alt="同15个主办案例三情景的平均差值与区间均为正"><h3>反例：巴西的“相对优势”取决于怎么比较</h3><p>{counter}</p>'+table()+f'<details><summary>为什么这不是原模型的“官方修正版”？</summary><p>{method}</p><p>{boundary}</p></details><p><a href="{rel}/三方案逐主办案例.csv" download>下载逐案例结果</a> · <a href="{rel}/主场来源与口径敏感性说明.html">方法与输入记录</a> · <a href="{rel}/主场来源与口径敏感性补充报告.pdf">PDF补充报告</a></p></section><!-- HOST_SOURCE_END -->'
 
 if '--pdf-only' not in sys.argv:
     paths=[BASE/'index.html',BASE/'S1东道主分析.html',T3/'统一中文入口/index.html']
@@ -104,3 +104,26 @@ if '--pdf-only' not in sys.argv:
     # Keep the shared table stylesheet on newly generated standalone evidence pages.
     runpy.run_path(str(Path(__file__).with_name('publish_unified_tables.py')))
     runpy.run_path(str(Path(__file__).with_name('publish_table_interactions.py')))
+
+
+def publish_host_method(folder):
+    import markdown
+    from bs4 import BeautifulSoup
+
+    title = '主场来源与口径敏感性说明'
+    shell = BeautifulSoup((folder / 'index.html').read_text(encoding='utf-8'), 'html.parser')
+    content = markdown.markdown((folder / f'{title}.md').read_text(encoding='utf-8'), extensions=['tables'])
+    content = content.replace('<table>', '<div class="supp-table" tabindex="0" role="region" aria-label="主场复算数据表"><table>').replace('</table>', '</table></div>')
+    page = BeautifulSoup(f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>html body.supplement-reading main>article{{background:transparent!important}}</style></head><body class="supplement-reading"><main><p><a href="index.html">← 返回主场来源与口径敏感性</a></p><article>{content}<p><a href="{title}.md" download>下载 Markdown 原文</a></p></article></main></body></html>''', 'html.parser')
+    for selector in ('link[href*="supplement-reading.css"]', '#supplement-theme-preload',
+                     'script[src*="supplement-reading.js"]', 'link[href*="integrated-nav.css"]',
+                     'script[src*="integrated-nav.js"]', 'link[href*="unified-tables.css"]'):
+        asset = shell.select_one(selector)
+        if asset is not None:
+            page.head.append(asset)
+    for selector in ('#xz-nav', '#xz-menu'):
+        page.main.insert_before(shell.select_one(selector))
+    (folder / f'{title}.html').write_text(str(page), encoding='utf-8')
+
+
+publish_host_method(OUT)

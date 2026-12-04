@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>主场来源与口径敏感性说明</title><style>html body.supplement-reading main>article{background:transparent!important}</style><link href="../../../共享组件/supplement-reading.css?v=1" id="supplement-assets" rel="stylesheet"/><script id="supplement-theme-preload">try{document.documentElement.dataset.suppTheme=localStorage.getItem('xz-theme')==='dark'?'dark':'light'}catch(e){}</script><script defer="" src="../../../共享组件/supplement-reading.js?v=1"></script><link href="../../../共享组件/integrated-nav.css?v=9" id="supp-task-nav-assets" rel="stylesheet"/><script defer="" src="../../../共享组件/integrated-nav.js?v=5"></script><link href="../../../共享组件/unified-tables.css" id="unified-tables" rel="stylesheet"/></head><body class="supplement-reading"><nav aria-label="作品导航" id="xz-nav"><a class="xz-brand" href="../../../../index.html"><span class="xz-mark">晓</span><span>奥运数据观察</span></a><div class="xz-links"><a href="../../../任务一_数据体检/index.html">01 数据体检</a><a href="../../../任务二_百年全景/05_交互总览/index.html">02 百年全景</a><a aria-current="page" href="../../统一中文入口/index.html">03 专题深挖</a><a href="../../../任务四_开放创作/index.html">04 洛杉矶2028</a><button aria-label="切换深浅主题" aria-pressed="false" data-supp-theme="" id="xz-theme" type="button">◐</button><button aria-controls="xz-menu" aria-expanded="false" id="xz-menu-button" type="button">目录 ☰</button></div></nav><aside aria-label="作品目录" hidden="" id="xz-menu"><h2>探索全部作品</h2><a href="../../../任务一_数据体检/index.html">数据体检</a><a href="../../../任务二_百年全景/05_交互总览/index.html">百年全景</a><a href="../../统一中文入口/index.html">专题深挖</a><a href="../../../任务四_开放创作/index.html">洛杉矶2028</a></aside><main><p><a href="index.html">← 返回主场来源与口径敏感性</a></p><article><h1>主场关联是否依赖运动员行口径和历史奖牌来源？</h1>
+<h2>先分清两种问题</h2>
+<p>既有17个合成对照案例采用运动员奖牌行份额。本次完整复现各案例，数值误差小于0.00001个百分点。555项来源记录只给小项奖牌代表团集合，不能据此重分配个人奖牌，故不伪造“修正后的运动员行”。</p>
+<p>另建小项代理口径：同届同Sport、Event、Medal、NOC保留一槽，多个代表团同色奖牌保留各槽；这仍可能合并同NOC同色多枚，属于代理而非官方奖牌数。2008/2012/2016与S2代理的奖牌槽逐条一致。只分析至2016，避免2020、2024不同命名结构混入。</p>
+<h2>三种情景与共同样本</h2>
+<p>A原小项代理；B仅替换555项的三色代表团；C在所有年份剔除涉及555项的Sport+Event整条同名系列，保持跨届筛选规则。C改变运动构成，不是消除偏差后的真值。各案例对照池由A确定并固定，B/C重新拟合权重；模型保留既有三期奖牌份额与参赛行份额、约束和正则。份额以当情景全体奖牌槽为分母，不能与原运动员行模型的数值直接等同。</p>
+<div aria-label="主场复算数据表" class="supp-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">方案</th>
+<th style="text-align: right;">共同主办案例数</th>
+<th style="text-align: right;">平均差值</th>
+<th style="text-align: right;">区间下限</th>
+<th style="text-align: right;">区间上限</th>
+<th style="text-align: right;">正差值案例数</th>
+<th style="text-align: right;">代表团簇数</th>
+<th style="text-align: right;">代表团成组下限</th>
+<th style="text-align: right;">代表团成组上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">小项原代理</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">3.02123</td>
+<td style="text-align: right;">1.7147</td>
+<td style="text-align: right;">4.55431</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">1.72266</td>
+<td style="text-align: right;">4.55366</td>
+</tr>
+<tr>
+<td style="text-align: left;">小项二次来源替换</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">3.01293</td>
+<td style="text-align: right;">1.70626</td>
+<td style="text-align: right;">4.55099</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">1.71171</td>
+<td style="text-align: right;">4.54779</td>
+</tr>
+<tr>
+<td style="text-align: left;">排除未决同名系列</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">2.87394</td>
+<td style="text-align: right;">0.960053</td>
+<td style="text-align: right;">5.33409</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">0.708037</td>
+<td style="text-align: right;">5.4005</td>
+</tr>
+</tbody>
+</table></div>
+<p>95%区间为共同主办案例成组重抽样10000次、种子42；不是随机主办实验的因果置信区间。并不证明投入、观众、资格等机制。</p>
+<h2>三个近期历史主办案例</h2>
+<p>另按主办代表团整簇重抽样，保留同一代表团多次主办的相关性；每次以抽到的案例总数作分母。两种区间都不能消除各国间共同冲击或主办权选择偏差。</p>
+<div aria-label="主场复算数据表" class="supp-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">方案</th>
+<th style="text-align: right;">host_year</th>
+<th style="text-align: left;">host_NOC</th>
+<th style="text-align: right;">actual</th>
+<th style="text-align: right;">synthetic</th>
+<th style="text-align: right;">gap_pp</th>
+<th style="text-align: right;">pre_rmspe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">小项原代理</td>
+<td style="text-align: right;">2008</td>
+<td style="text-align: left;">CHN</td>
+<td style="text-align: right;">10.4493</td>
+<td style="text-align: right;">5.66351</td>
+<td style="text-align: right;">4.78581</td>
+<td style="text-align: right;">0.110675</td>
+</tr>
+<tr>
+<td style="text-align: left;">小项二次来源替换</td>
+<td style="text-align: right;">2008</td>
+<td style="text-align: left;">CHN</td>
+<td style="text-align: right;">10.2403</td>
+<td style="text-align: right;">5.47166</td>
+<td style="text-align: right;">4.76868</td>
+<td style="text-align: right;">0.110675</td>
+</tr>
+<tr>
+<td style="text-align: left;">排除未决同名系列</td>
+<td style="text-align: right;">2008</td>
+<td style="text-align: left;">CHN</td>
+<td style="text-align: right;">6.95187</td>
+<td style="text-align: right;">5.88109</td>
+<td style="text-align: right;">1.07079</td>
+<td style="text-align: right;">0.0633643</td>
+</tr>
+<tr>
+<td style="text-align: left;">小项原代理</td>
+<td style="text-align: right;">2012</td>
+<td style="text-align: left;">GBR</td>
+<td style="text-align: right;">6.75676</td>
+<td style="text-align: right;">4.00936</td>
+<td style="text-align: right;">2.7474</td>
+<td style="text-align: right;">0.256895</td>
+</tr>
+<tr>
+<td style="text-align: left;">小项二次来源替换</td>
+<td style="text-align: right;">2012</td>
+<td style="text-align: left;">GBR</td>
+<td style="text-align: right;">6.75676</td>
+<td style="text-align: right;">4.06056</td>
+<td style="text-align: right;">2.69619</td>
+<td style="text-align: right;">0.262445</td>
+</tr>
+<tr>
+<td style="text-align: left;">排除未决同名系列</td>
+<td style="text-align: right;">2012</td>
+<td style="text-align: left;">GBR</td>
+<td style="text-align: right;">3.79404</td>
+<td style="text-align: right;">3.92572</td>
+<td style="text-align: right;">-0.131679</td>
+<td style="text-align: right;">0.205956</td>
+</tr>
+<tr>
+<td style="text-align: left;">小项原代理</td>
+<td style="text-align: right;">2016</td>
+<td style="text-align: left;">BRA</td>
+<td style="text-align: right;">1.95272</td>
+<td style="text-align: right;">2.06604</td>
+<td style="text-align: right;">-0.113315</td>
+<td style="text-align: right;">0.0275514</td>
+</tr>
+<tr>
+<td style="text-align: left;">小项二次来源替换</td>
+<td style="text-align: right;">2016</td>
+<td style="text-align: left;">BRA</td>
+<td style="text-align: right;">1.95272</td>
+<td style="text-align: right;">2.12229</td>
+<td style="text-align: right;">-0.16957</td>
+<td style="text-align: right;">0.0352345</td>
+</tr>
+<tr>
+<td style="text-align: left;">排除未决同名系列</td>
+<td style="text-align: right;">2016</td>
+<td style="text-align: left;">BRA</td>
+<td style="text-align: right;">1.62602</td>
+<td style="text-align: right;">2.84729</td>
+<td style="text-align: right;">-1.22128</td>
+<td style="text-align: right;">0.147262</td>
+</tr>
+</tbody>
+</table></div>
+<p>各方案的前拟合质量与案例正负变化应逐项阅读，不按每个方案重新挑选高拟合案例来比较均值。原17/14案例结果继续明确为运动员行口径，不能把本轮小项敏感性写成该模型的官方来源认证。历史政体、抵制、非随机主办权、项目规则变化和系列命名断裂仍限制解释。参赛行特征未随奖牌来源改变；本轮未重训2028预测。</p>
+<p>复现：<code>py 项目工作区/scripts/host_source_sensitivity.py</code>。输入哈希、逐案例值、完整权重、逐届覆盖与原模型复现记录均在本目录，原始文件未覆盖。</p><p><a download="" href="主场来源与口径敏感性说明.md">下载 Markdown 原文</a></p></article></main></body></html>
