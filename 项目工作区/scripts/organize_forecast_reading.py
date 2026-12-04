@@ -15,6 +15,8 @@ for rel in PAGES:
     p=T4/rel;s=BeautifulSoup(p.read_text(encoding='utf-8'),'html.parser')
     if rel=='05_满分升级/11_官方来源门控预测/index.html':
         s.body['class']=list(dict.fromkeys(s.body.get('class',[])+['forecast-source-page']))
+    elif rel=='05_满分升级/09_赛前条件回放/index.html':
+        s.body['class']=list(dict.fromkeys(s.body.get('class',[])+['forecast-replay-page']))
     previous=s.select_one('#legacy-scenarios')
     if previous:
         previous.find('summary',recursive=False).decompose()
@@ -61,7 +63,15 @@ for rel in PAGES:
     for filename,tag in [('forecast-reading.css','link'),('forecast-reading.js','script')]:
         uri=Path(os.path.relpath(SHARED/filename,p.parent)).as_posix()
         el=s.new_tag(tag)
-        if tag=='link':el['rel']='stylesheet';el['href']=uri+('?v=source-canvas' if rel=='05_满分升级/11_官方来源门控预测/index.html' else '');s.head.append(el)
+        if tag=='link':
+            revisions={
+                '05_满分升级/11_官方来源门控预测/index.html':'source-canvas',
+                '05_满分升级/09_赛前条件回放/index.html':'replay-inset',
+            }
+            revision=revisions.get(rel)
+            el['rel']='stylesheet'
+            el['href']=uri+(f'?v={revision}' if revision else '')
+            s.head.append(el)
         else:el['src']=uri;el['defer']='';s.body.append(el)
     if rel == '01_交互式Dashboard/index.html':
         dashboard = runpy.run_path(str(Path(__file__).with_name('layout_forecast_dashboard.py')))
