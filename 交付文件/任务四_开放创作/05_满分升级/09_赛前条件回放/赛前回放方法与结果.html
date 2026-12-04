@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>赛前回放方法与结果</title><link href="../../../共享组件/supplement-reading.css?v=1" id="supplement-assets" rel="stylesheet"/><script id="supplement-theme-preload">try{document.documentElement.dataset.suppTheme=localStorage.getItem('xz-theme')==='dark'?'dark':'light'}catch(e){}</script><script defer="" src="../../../共享组件/supplement-reading.js?v=1"></script><link href="../../../共享组件/integrated-nav.css?v=9" id="supp-task-nav-assets" rel="stylesheet"/><script defer="" src="../../../共享组件/integrated-nav.js?v=5"></script><link href="../../../共享组件/unified-tables.css" id="unified-tables" rel="stylesheet"/></head><body class="supplement-reading"><nav aria-label="作品导航" id="xz-nav"><a class="xz-brand" href="../../../../index.html"><span class="xz-mark">晓</span><span>奥运数据观察</span></a><div class="xz-links"><a href="../../../任务一_数据体检/index.html">01 数据体检</a><a href="../../../任务二_百年全景/05_交互总览/index.html">02 百年全景</a><a href="../../../任务三_专题深挖/统一中文入口/index.html">03 专题深挖</a><a aria-current="page" href="../../index.html">04 洛杉矶2028</a><button aria-label="切换深浅主题" aria-pressed="false" data-supp-theme="" id="xz-theme" type="button">◐</button><button aria-controls="xz-menu" aria-expanded="false" id="xz-menu-button" type="button">目录 ☰</button></div></nav><aside aria-label="作品目录" hidden="" id="xz-menu"><h2>探索全部作品</h2><a href="../../../任务一_数据体检/index.html">数据体检</a><a href="../../../任务二_百年全景/05_交互总览/index.html">百年全景</a><a href="../../../任务三_专题深挖/统一中文入口/index.html">专题深挖</a><a href="../../index.html">洛杉矶2028</a></aside><main><p><a href="index.html#legacy-scenarios">← 返回赛前条件回放</a></p><article><h1>2028模型：更接近赛前信息条件的历史回放</h1>
+<p>三届分别只使用目标届之前的奖牌池历史：最近三届的奖牌总量，以最近两个变化的中位数外推目标届总池。历史2012、2016以<code>NOC–Event–Medal</code>代理，2024为外部逐项官方表。既有滚动留出模型的逐队<strong>分布</strong>按赛前估计奖牌池重新缩放；不在建模中使用目标届总池，目标届实际池只用于评分。</p>
+<p>主办代表团身份在赛前已知；主场率只由当时此前的合成对照案例估计并按正式模型收缩45%。资格设“沿用预测分布”和“排除特定历史身份代码”两种条件情景，均不能代表实际资格决定；2024的ROC→AIN身份迁移无法仅凭旧奖牌表预测。新增运动10%分量没有可比历史排名快照，回放时退回透明基线，所以此处仍不是完整2028集成的端到端验证。</p>
+<div aria-label="回放数据表" class="supp-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>届次</th>
+<th style="text-align: right;">赛前估计奖牌池</th>
+<th style="text-align: right;">实际池（只评分）</th>
+<th style="text-align: right;">估计误差</th>
+<th style="text-align: right;">主场率仅用此前案例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2012</td>
+<td style="text-align: right;">973</td>
+<td style="text-align: right;">962</td>
+<td style="text-align: right;">+11</td>
+<td style="text-align: right;">18.0%（1例）</td>
+</tr>
+<tr>
+<td>2016</td>
+<td style="text-align: right;">980</td>
+<td style="text-align: right;">973</td>
+<td style="text-align: right;">+6</td>
+<td style="text-align: right;">18.0%（2例）</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align: right;">981</td>
+<td style="text-align: right;">1044</td>
+<td style="text-align: right;">-63</td>
+<td style="text-align: right;">18.0%（4例）</td>
+</tr>
+</tbody>
+</table></div>
+<h2>逐届评分</h2>
+<div aria-label="回放数据表" class="supp-table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>届次</th>
+<th>情景</th>
+<th style="text-align: right;">全体MAE</th>
+<th style="text-align: right;">≥5枚MAE</th>
+<th style="text-align: right;">前十重合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2012</td>
+<td>混合核心_加主场</td>
+<td style="text-align: right;">2.44</td>
+<td style="text-align: right;">5.34</td>
+<td style="text-align: right;">9/10</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>混合核心_资格受限</td>
+<td style="text-align: right;">2.44</td>
+<td style="text-align: right;">5.34</td>
+<td style="text-align: right;">9/10</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>混合核心_赛前奖牌池</td>
+<td style="text-align: right;">2.47</td>
+<td style="text-align: right;">5.44</td>
+<td style="text-align: right;">9/10</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>透明基线_赛前奖牌池</td>
+<td style="text-align: right;">2.04</td>
+<td style="text-align: right;">4.06</td>
+<td style="text-align: right;">9/10</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>混合核心_加主场</td>
+<td style="text-align: right;">2.17</td>
+<td style="text-align: right;">4.98</td>
+<td style="text-align: right;">9/10</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>混合核心_资格受限</td>
+<td style="text-align: right;">2.17</td>
+<td style="text-align: right;">4.98</td>
+<td style="text-align: right;">9/10</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>混合核心_赛前奖牌池</td>
+<td style="text-align: right;">2.15</td>
+<td style="text-align: right;">4.93</td>
+<td style="text-align: right;">9/10</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>透明基线_赛前奖牌池</td>
+<td style="text-align: right;">2.15</td>
+<td style="text-align: right;">5.07</td>
+<td style="text-align: right;">9/10</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>混合核心_加主场</td>
+<td style="text-align: right;">2.75</td>
+<td style="text-align: right;">4.59</td>
+<td style="text-align: right;">8/10</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>混合核心_资格受限</td>
+<td style="text-align: right;">2.58</td>
+<td style="text-align: right;">4.46</td>
+<td style="text-align: right;">8/10</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>混合核心_赛前奖牌池</td>
+<td style="text-align: right;">2.77</td>
+<td style="text-align: right;">4.65</td>
+<td style="text-align: right;">8/10</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>透明基线_赛前奖牌池</td>
+<td style="text-align: right;">2.94</td>
+<td style="text-align: right;">4.99</td>
+<td style="text-align: right;">9/10</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>解释限制</strong>：项目模型训练输入仍为运动员获奖行，输出只在代表团总量上与小项实际比较；历史小项代理存在命名漂移。2012赛前主场率样本仅1例，三次历史中位估计均触及预先设置的18%上限，因此本表主要检验固定上限情景，而非主场强度的精确动态预测。排名前十及资格情景对身份变更敏感；这些表是有条件回放，不证明某种加成因果有效。复算：<code>python 项目工作区/scripts/task4_exante_replay.py</code>。</p><p><a download="" href="赛前回放方法与结果.md">下载 Markdown 原文</a></p></article></main></body></html>

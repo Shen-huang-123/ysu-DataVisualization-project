@@ -8,6 +8,27 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from task2_localization import NOC_ZH
 
+def publish_replay_method(folder):
+    from bs4 import BeautifulSoup
+    import markdown
+
+    title = '赛前回放方法与结果'
+    template = folder.parent / '15_原项目模型时序核验/index.html'
+    shell = BeautifulSoup(template.read_text(encoding='utf-8'), 'html.parser')
+    content = markdown.markdown((folder / f'{title}.md').read_text(encoding='utf-8'), extensions=['tables'])
+    content = content.replace('<table>', '<div class="supp-table" tabindex="0" role="region" aria-label="回放数据表"><table>').replace('</table>', '</table></div>')
+    page = BeautifulSoup(f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title></head><body class="supplement-reading"><main><p><a href="index.html#legacy-scenarios">← 返回赛前条件回放</a></p><article>{content}<p><a href="{title}.md" download>下载 Markdown 原文</a></p></article></main></body></html>''', 'html.parser')
+    for selector in ('link[href*="supplement-reading.css"]', '#supplement-theme-preload',
+                     'script[src*="supplement-reading.js"]', 'link[href*="integrated-nav.css"]',
+                     'script[src*="integrated-nav.js"]', 'link[href*="unified-tables.css"]'):
+        asset = shell.select_one(selector)
+        if asset is not None:
+            page.head.append(asset)
+    for selector in ('#xz-nav', '#xz-menu'):
+        page.main.insert_before(shell.select_one(selector))
+    (folder / f'{title}.html').write_text(str(page), encoding='utf-8')
+
+
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'交付文件'/'任务四_开放创作'/'05_满分升级'/'09_赛前条件回放'
 OUT.mkdir(parents=True,exist_ok=True)
@@ -84,13 +105,14 @@ md+='\n## 逐届评分\n\n| 届次 | 情景 | 全体MAE | ≥5枚MAE | 前十重
 for r in summary.itertuples():md+=f'| {r.Year} | {r.情景} | {r.MAE_全体:.2f} | {r.MAE_实际至少5枚:.2f} | {r.前十重合}/10 |\n'
 md+='\n**解释限制**：项目模型训练输入仍为运动员获奖行，输出只在代表团总量上与小项实际比较；历史小项代理存在命名漂移。2012赛前主场率样本仅1例，三次历史中位估计均触及预先设置的18%上限，因此本表主要检验固定上限情景，而非主场强度的精确动态预测。排名前十及资格情景对身份变更敏感；这些表是有条件回放，不证明某种加成因果有效。复算：`python 项目工作区/scripts/task4_exante_replay.py`。\n'
 (OUT/'赛前回放方法与结果.md').write_text(md,encoding='utf-8')
+publish_replay_method(OUT)
 method=ROOT/'交付文件'/'任务四_开放创作'/'02_2028洛杉矶预测'/'预测方法与验证方案.md'
 if method.exists():
     s=method.read_text(encoding='utf-8').split('\n\n### 赛前条件历史回放')[0]
     s+='\n\n### 赛前条件历史回放\n\n[查看目标届奖牌池未知时的历史回放](../05_满分升级/09_赛前条件回放/index.html)。2012、2016、2024均以此前奖牌池走势外推总量，主场率仅用此前案例，资格单列条件情景；2024估计池比最终池少63枚。新增运动排名信号仍缺可比历史快照，本表是可迁移核心的赛前条件检验，不是最终集成的完整端到端验证。\n'
     method.write_text(s,encoding='utf-8')
 rows=''.join(f'<tr><td>{r.Year}</td><td>{r.情景.replace("_"," · ")}</td><td>{r.MAE_全体:.2f}</td><td>{r.MAE_实际至少5枚:.2f}</td><td>{r.前十重合}/10</td></tr>' for r in summary.itertuples())
-html=f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>赛前条件历史回放｜百年圣火</title><style>body{{margin:0;background:#f2eee5;color:#173447;font-family:"Microsoft YaHei",sans-serif}}main{{max-width:1050px;margin:auto;padding:55px 24px 90px}}h1{{font-size:clamp(38px,6vw,70px)}}p{{line-height:1.85}}img{{width:100%;border-radius:20px}}.scroll{{overflow-x:auto}}table{{width:100%;border-collapse:collapse;background:#fffaf2}}th,td{{padding:10px;text-align:left;border-bottom:1px solid #ddd5c6}}.note{{padding:25px;border-radius:20px;background:#173e54;color:#fff;margin:25px 0}}a{{color:#267497}}@media(max-width:700px){{table{{font-size:12px}}}}</style></head><body><main><small>任务四 / 赛前条件</small><h1>如果当时还不知道<br>最终奖牌池？</h1><p>2012、2016、2024逐届回放：奖牌池由此前届次外推，主场身份已知但调整率只由此前案例估计；资格另作情景。</p><img class="chart-surface" src="赛前条件回放.png?v=transparent" alt="赛前条件下的逐届回测误差"><div class="scroll"><table><tr><th>届次</th><th>情景</th><th>全体MAE</th><th>≥5枚MAE</th><th>前十重合</th></tr>{rows}</table></div><div class="note">资格限制是假设，不是参赛决定。新增运动缺少当时的可比排名，分量退回基线；因此这仍是“可迁移核心”的条件回放，不能冒充完整2028最终模型的端到端验证。</div><p><a href="赛前回放方法与结果.md">方法与限制</a>　<a href="赛前条件与奖牌池.csv">赛前条件表</a>　<a href="赛前条件逐队回放.csv">逐队结果</a></p></main></body></html>'''
+html=f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>赛前条件历史回放｜百年圣火</title><style>body{{margin:0;background:#f2eee5;color:#173447;font-family:"Microsoft YaHei",sans-serif}}main{{max-width:1050px;margin:auto;padding:55px 24px 90px}}h1{{font-size:clamp(38px,6vw,70px)}}p{{line-height:1.85}}img{{width:100%;border-radius:20px}}.scroll{{overflow-x:auto}}table{{width:100%;border-collapse:collapse;background:#fffaf2}}th,td{{padding:10px;text-align:left;border-bottom:1px solid #ddd5c6}}.note{{padding:25px;border-radius:20px;background:#173e54;color:#fff;margin:25px 0}}a{{color:#267497}}@media(max-width:700px){{table{{font-size:12px}}}}</style></head><body><main><small>任务四 / 赛前条件</small><h1>如果当时还不知道<br>最终奖牌池？</h1><p>2012、2016、2024逐届回放：奖牌池由此前届次外推，主场身份已知但调整率只由此前案例估计；资格另作情景。</p><img class="chart-surface" src="赛前条件回放.png?v=transparent" alt="赛前条件下的逐届回测误差"><div class="scroll"><table><tr><th>届次</th><th>情景</th><th>全体MAE</th><th>≥5枚MAE</th><th>前十重合</th></tr>{rows}</table></div><div class="note">资格限制是假设，不是参赛决定。新增运动缺少当时的可比排名，分量退回基线；因此这仍是“可迁移核心”的条件回放，不能冒充完整2028最终模型的端到端验证。</div><p><a href="赛前回放方法与结果.html">方法与限制</a>　<a href="赛前条件与奖牌池.csv">赛前条件表</a>　<a href="赛前条件逐队回放.csv">逐队结果</a></p></main></body></html>'''
 (OUT/'index.html').write_text(html,encoding='utf-8')
 prior=OUT.parent/'滚动留出验证.html'
 if prior.exists():
