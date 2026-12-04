@@ -94,3 +94,17 @@ body .topic-publication-scope :is(p, strong, a) { transition: none; }
 .evidence-index :is(h3,p) { margin: .35rem 0; }
 #evidence-index, #topic-main-chart, #host-sensitivity-figure, #s2-medal-ranks, #dynasty-intervals { scroll-margin-top: 7rem; }
 @media(max-width:700px) { .evidence-index ol { grid-template-columns: minmax(0,1fr); } }
+
+/* Follow the shared table palette in the S2 historical comparison. */
+html body #evidence-sensitivity .rc-table tbody tr {
+  background: transparent !important;
+}
+html body #evidence-sensitivity .rc-table tbody tr:is(:hover, :focus-visible, [data-ut-selected]) {
+  background: color-mix(in srgb, var(--ut-ink) 7%, transparent) !important;
+}
+html body #evidence-sensitivity .rc-table tbody tr[data-ut-selected] > th {
+  box-shadow: inset 2px 0 var(--ut-gold) !important;
+}
+html body #evidence-sensitivity .rc-table :is(th, td):not(:first-child) {
+  text-align: right !important;
+}
