@@ -54,3 +54,6 @@ html body.dynasty-topic h2{font-size:clamp(25px,2.8vw,38px)!important;font-weigh
 
 html body.dynasty-topic #xz-nav{background:linear-gradient(180deg,#10191eee,#10191eaa)!important;box-shadow:none!important}
 html body.dynasty-topic #xz-nav :is(a,button){color:#f3f5f4!important}
+
+/* Prevent the decorative layer from extending the filtered timeline. */
+html body.dynasty-topic > .ed-particles { display: none !important; }
