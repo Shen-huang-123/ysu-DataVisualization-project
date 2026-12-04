@@ -122,14 +122,14 @@ def dynasty():
     page('王朝为何变短？先看反例。','在113个固定小项中拆开运动、性别和疑似多人赛制，检验总体趋势是否掩盖相反方向。',body,S7)
     return {'sports':len(sport),'counterexample_sports':int((sport.late_minus_early_pp>0).sum())}
 
-def link_file(path,marker,block):
+def link_file(path,marker,block,*,before='</body>'):
     if not path.exists():return
     s=path.read_text(encoding='utf-8')
-    if marker not in s:path.write_text(s.replace('</body>',f'<!-- {marker} -->{block}</body>',1),encoding='utf-8')
+    if marker not in s:path.write_text(s.replace(before,f'<!-- {marker} -->{block}{before}',1),encoding='utf-8')
 
 if __name__=='__main__':
     out={'small':small(),'forecast':forecast(),'dynasty':dynasty()}
     link_file(T3/'S4_小代表团的大突破'/'index.html','s4-followup','<a href="03_突破还是持续/index.html" style="display:block;max-width:1000px;margin:30px auto;padding:24px;border-radius:20px;background:#173e54;color:white;text-decoration:none">新研究：一次突破，能延续吗？ ↗</a>')
     link_file(T3/'S3_冠军的保质期'/'06_冠军王朝时间轴'/'index.html','s7-mechanism','<a href="../10_王朝机制与反例/index.html" style="display:block;max-width:1000px;margin:30px auto;padding:24px;border-radius:20px;background:#173e54;color:white;text-decoration:none">新研究：逐运动与小项反例 ↗</a>')
-    link_file(T4/'滚动留出验证.html','forecast-attribution','<a href="08_历史误差归因/index.html" style="display:block;max-width:980px;margin:30px auto;padding:24px;border-radius:20px;background:#173e54;color:white;text-decoration:none">新研究：模型到底帮了谁？ ↗</a>')
+    link_file(T4/'滚动留出验证.html','forecast-attribution','<a href="08_历史误差归因/index.html" class="rolling-followup">新研究：模型到底帮了谁？ ↗</a>',before='</main>')
     print(json.dumps(out,ensure_ascii=False,indent=2))

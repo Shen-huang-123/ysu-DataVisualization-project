@@ -96,6 +96,6 @@ prior=OUT.parent/'滚动留出验证.html'
 if prior.exists():
     s=prior.read_text(encoding='utf-8')
     if 'exante-replay-entry' not in s:
-        s=s.replace('</body>','<!-- exante-replay-entry --><a href="09_赛前条件回放/index.html" style="display:block;max-width:980px;margin:30px auto;padding:24px;border-radius:20px;background:#173e54;color:white;text-decoration:none">继续阅读：只用赛前条件的历史回放 ↗</a></body>',1)
+        s=s.replace('</main>','<!-- exante-replay-entry --><a href="09_赛前条件回放/index.html" class="rolling-followup">继续阅读：只用赛前条件的历史回放 ↗</a></main>',1)
         prior.write_text(s,encoding='utf-8')
 print(json.dumps({'pool':pool[['Year','赛前估计奖牌池','实际奖牌池_仅评分']].to_dict('records'),'scores':summary[['Year','情景','MAE_全体']].to_dict('records')},ensure_ascii=False,indent=2))
