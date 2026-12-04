@@ -153,3 +153,10 @@ html body.supplement-reading.flagship-reading.xz-dark { background-color:#0b1d24
 @keyframes flagship-entry{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 
 body.flagship-reading .oa-world > .oa-landscape { display: none; }
+
+/* Let the shared viewport background show through the inset reading column. */
+@media screen {
+  html body.supplement-reading.flagship-reading:not(.uncertainty-reading) > main > .method-reading {
+    background: transparent !important;
+  }
+}
