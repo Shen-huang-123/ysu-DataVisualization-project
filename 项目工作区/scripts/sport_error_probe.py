@@ -49,13 +49,13 @@ summ.to_csv(OUT/'运动员行口径总览.csv',index=False,encoding='utf-8-sig')
 active=detail[(detail.records.gt(0))|(detail.lag1.gt(0))|(detail.lag2.gt(0))].groupby('Year').agg(cells=('NOC','size'),baseline_MAE=('baseline_abs_error','mean'),model_MAE=('model_abs_error','mean')).reset_index()
 active.to_csv(OUT/'曾有获奖运动单元误差.csv',index=False,encoding='utf-8-sig')
 weighted=by.groupby('sport_family').agg(actual_rows=('actual_rows','sum'),mean_gain=('mean_gain','mean'),editions=('Year','size')).query('editions==3 and actual_rows>=20').sort_values('mean_gain')
-fig,ax=plt.subplots(figsize=(11,7),facecolor='#f2eee5');ax.set_facecolor('#f2eee5')
+fig,ax=plt.subplots(figsize=(11,7))
 view=pd.concat([weighted.head(7),weighted.tail(7)]).drop_duplicates().sort_values('mean_gain')
-ax.barh([SPORT_ZH.get(x,x) for x in view.index],view.mean_gain,color=['#b65f41' if x<0 else '#1b7487' for x in view.mean_gain]);ax.axvline(0,color='#173447');ax.spines[:].set_visible(False);ax.tick_params(length=0)
-ax.set_xlabel('逐队逐运动平均绝对误差改善（运动员获奖行）')
+ax.barh([SPORT_ZH.get(x,x) for x in view.index],view.mean_gain,color=['#b65f41' if x<0 else '#1b7487' for x in view.mean_gain]);ax.axvline(0,color='#173447');ax.spines[:].set_visible(False);ax.tick_params(length=0,colors='#173447')
+ax.set_xlabel('逐队逐运动平均绝对误差改善（运动员获奖行）',color='#173447')
 fig.text(.08,.95,'项目模型在不同运动并非都更准',fontsize=22,weight='bold',color='#173447')
 fig.text(.08,.015,'仅运动员获奖行口径；目标运动的最终规模没有用于归一化，不可视作小项奖牌回测。',fontsize=9,color='#526973')
-fig.tight_layout(rect=[0,.04,1,.88]);fig.savefig(OUT/'逐运动同单位误差.png',dpi=180,facecolor=fig.get_facecolor());plt.close(fig)
+fig.tight_layout(rect=[0,.04,1,.88]);fig.savefig(OUT/'逐运动同单位误差.png',dpi=180,transparent=True);plt.close(fig)
 md=OUT/'误差归因说明.md'
 s=md.read_text(encoding='utf-8').split('\n## 运动员行口径补充验证')[0]
 s+='\n## 运动员行口径补充验证\n\n为补足项目维度，额外对 2012、2016、2024 各届赛前训练项目模型，并在**逐队×逐运动的运动员获奖行**同一单位比较项目模型与简单上一届/上两届基线。两者均不使用目标届运动奖牌池归一化。该检验与前述官方/代理小项总量回测是**两套不同统计单位**，不能合并为同一 MAE，也不能声称已验证 2028 新增运动小项奖牌。\n\n'

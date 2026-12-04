@@ -64,13 +64,13 @@ def forecast():
     d.sort_values('blend_gain').to_csv(F/'逐队误差改进与反例.csv',index=False,encoding='utf-8-sig')
     leaders=d.groupby('NOC').agg(appearances=('Year','size'),total_gain=('blend_gain','sum'),mean_gain=('blend_gain','mean')).query('appearances==3').reset_index().sort_values('total_gain')
     leaders.to_csv(F/'三届共同代表团改进.csv',index=False,encoding='utf-8-sig')
-    fig,axes=plt.subplots(1,3,figsize=(13,5.5),sharey=True,facecolor='#f2eee5')
+    fig,axes=plt.subplots(1,3,figsize=(13,5.5),sharey=True)
     for ax,(year,g) in zip(axes,d.groupby('Year')):
         b=g.groupby('size_group',observed=True).blend_gain.mean().reindex(['0枚','1枚','2—4枚','5—19枚','20枚及以上'])
-        ax.barh(b.index,b.values,color=['#1b7487' if x>=0 else '#b65f41' for x in b.values]);ax.axvline(0,color='#173447',lw=1);ax.set_title(str(year));ax.set_facecolor('#f2eee5');ax.spines[:].set_visible(False);ax.tick_params(length=0)
+        ax.barh(b.index,b.values,color=['#1b7487' if x>=0 else '#b65f41' for x in b.values]);ax.axvline(0,color='#173447',lw=1);ax.set_title(str(year),color='#173447');ax.spines[:].set_visible(False);ax.tick_params(length=0,colors='#173447')
     fig.text(.06,.94,'项目级模型，在哪些代表团帮了忙？',fontsize=22,weight='bold',color='#173447')
     fig.text(.06,.02,'正值：混合模型绝对误差小于透明基线；按实际奖牌数分组，仅为事后诊断。',fontsize=10,color='#536b73')
-    fig.tight_layout(rect=[0,.06,1,.88]);fig.savefig(F/'规模组误差归因.png',dpi=180,facecolor=fig.get_facecolor());plt.close(fig)
+    fig.tight_layout(rect=[0,.06,1,.88]);fig.savefig(F/'规模组误差归因.png',dpi=180,transparent=True);plt.close(fig)
     summ=d.groupby('Year').agg(n=('NOC','size'),improved=('blend_gain',lambda x:int((x>0).sum())),worsened=('blend_gain',lambda x:int((x<0).sum())),mean_gain=('blend_gain','mean')).reset_index()
     summ.to_csv(F/'逐届改进人数.csv',index=False,encoding='utf-8-sig')
     md='# 历史预测：误差归因与反例\n\n此处使用已发布的 2012、2016、2024 同口径滚动留出逐队结果，直接比较透明基线、项目模型、55/45混合模型。正的“改进”是基线绝对误差减混合模型绝对误差。\n\n'
