@@ -36,17 +36,44 @@ if(D.kind==='interval'){
  }select.addEventListener('change',render);render();
 }
 if(D.kind==='model'){
- const source=$('model-source'),model=$('model-choice');let year='2024';
+ const source=$('model-source'),model=$('model-choice'),chart=$('model-chart');
+ const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const easing='cubic-bezier(.22,1,.36,1)';
+ let year='2024', readingMotion;
+ function animateResult(seriesChanged){
+  readingMotion?.cancel();
+  if(motion.matches||typeof chart.animate!=='function')return;
+  readingMotion=$('model-result').parentElement.animate(
+   [{opacity:.62,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],
+   {duration:220,easing});
+  if(seriesChanged){
+   chart.querySelectorAll('[data-model-bar]').forEach(bar=>{
+    bar.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+     {duration:290,easing});
+   });
+  }
+  chart.querySelectorAll(seriesChanged?'[data-model-point]':'[data-model-point][data-active]').forEach(point=>{
+   point.animate([{opacity:.35},{opacity:1}],{duration:290,easing});
+  });
+ }
  if(D.sources.includes(query.get('ef-source')))source.value=query.get('ef-source');if(D.models.includes(query.get('ef-model')))model.value=query.get('ef-model');if(D.years.includes(query.get('ef-year')))year=query.get('ef-year');
- function render(){const rows=D.rows.filter(x=>x.source===source.value&&x.model===model.value),r=rows.find(x=>x.year===year),delta=r.mae-r.baseline;
+ function render(seriesChanged){const rows=D.rows.filter(x=>x.source===source.value&&x.model===model.value),r=rows.find(x=>x.year===year),delta=r.mae-r.baseline;
  $('model-result').textContent=`${year}：${delta>0?'误差更大，未胜出':delta<0?'误差更小，本届胜出':'与基准持平'}`;
  $('model-reading').textContent=`${source.value} · ${model.options[model.selectedIndex].text}：MAE ${r.mae.toFixed(3)}；同口径基准 ${r.baseline.toFixed(3)}；差 ${signed(delta,3)} ${source.value==='运动员行原口径'?'行':'奖牌槽'}/代表团。MAE越低越好。`;
  const fails=rows.filter(x=>x.mae>x.baseline).map(x=>x.year);$('model-fails').textContent=fails.length?`当前模型未胜过基准的届次：${fails.join('、')}。点击下方届次查看读数。`:'当前三折均低于基准；这不构成跨口径稳定优势，也不能据此认定45%权重最优。';
  document.querySelectorAll('[data-feedback-year]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.feedbackYear===year)));
  const extent=Math.max(.01,...D.rows.filter(x=>x.source===source.value).map(x=>Math.abs(x.mae-x.baseline)))*1.15,scale=v=>330+v/extent*210;
  let svg='<svg viewBox="0 0 660 190" role="img" aria-label="逐届MAE与基准之差：左侧更小，右侧更大"><line x1="330" x2="330" y1="35" y2="183" stroke="currentColor" stroke-dasharray="4 4"/><text x="320" y="23" text-anchor="end">更小 ←</text><text x="340" y="23">→ 更大</text>';
- rows.forEach((v,i)=>{const d=v.mae-v.baseline,y=65+i*48,end=scale(d);svg+=`<text x="30" y="${y+5}" font-weight="${v.year===year?700:400}">${v.year}${v.year===year?' ◀':''}</text><line x1="${Math.min(330,end)}" x2="${Math.max(330,end)}" y1="${y}" y2="${y}" stroke="currentColor" stroke-width="${v.year===year?8:3}" opacity="${v.year===year?1:.5}"/><circle cx="${end}" cy="${y}" r="4" fill="currentColor"/><text x="640" y="${y+5}" text-anchor="end">${signed(d,3)}</text>`});
- svg+=`</svg>`;$('model-chart').innerHTML=svg;state({'ef-source':source.value,'ef-model':model.value,'ef-year':year});
- }source.addEventListener('change',render);model.addEventListener('change',render);document.querySelectorAll('[data-feedback-year]').forEach(b=>b.addEventListener('click',()=>{year=b.dataset.feedbackYear;render()}));render();
+ rows.forEach((v,i)=>{const d=v.mae-v.baseline,y=65+i*48,end=scale(d);svg+=`<text x="30" y="${y+5}" font-weight="${v.year===year?700:400}">${v.year}${v.year===year?' ◀':''}</text><line data-model-bar style="transform-origin:330px 0" x1="${Math.min(330,end)}" x2="${Math.max(330,end)}" y1="${y}" y2="${y}" stroke="currentColor" stroke-width="${v.year===year?8:3}" opacity="${v.year===year?1:.5}"/><circle data-model-point${v.year===year?" data-active":""} cx="${end}" cy="${y}" r="4" fill="currentColor"/><text x="640" y="${y+5}" text-anchor="end">${signed(d,3)}</text>`});
+ svg+=`</svg>`;chart.innerHTML=svg;animateResult(seriesChanged);state({'ef-source':source.value,'ef-model':model.value,'ef-year':year});
+ }
+ source.addEventListener('change',()=>render(true));
+ model.addEventListener('change',()=>render(true));
+ document.querySelectorAll('[data-feedback-year]').forEach(button=>button.addEventListener('click',()=>{
+  if(year===button.dataset.feedbackYear)return;
+  year=button.dataset.feedbackYear;
+  render(false);
+ }));
+ render(true);
 }
 })();

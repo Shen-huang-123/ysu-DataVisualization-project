@@ -47,7 +47,8 @@ for folder,payload,markup,anchor in [
     assert anchor in s,p
     s=s.replace(anchor,'<!-- FEEDBACK_UI_START -->'+markup+'<!-- FEEDBACK_UI_END -->'+anchor,1)
     rel=Path(os.path.relpath(SHARED,folder)).as_posix()
-    assets=f'<!-- FEEDBACK_ASSETS_START --><link rel="stylesheet" href="{rel}/evidence-feedback.css"><script id="evidence-feedback-data" type="application/json">{json.dumps(payload,ensure_ascii=False)}</script><script src="{rel}/evidence-feedback.js"></script><!-- FEEDBACK_ASSETS_END -->'
+    feedback_js='evidence-feedback.js?v=2' if folder == M else 'evidence-feedback.js'
+    assets=f'<!-- FEEDBACK_ASSETS_START --><link rel="stylesheet" href="{rel}/evidence-feedback.css"><script id="evidence-feedback-data" type="application/json">{json.dumps(payload,ensure_ascii=False)}</script><script src="{rel}/{feedback_js}"></script><!-- FEEDBACK_ASSETS_END -->'
     s=s.replace('</body>',assets+'</body>');p.write_text(s,encoding='utf-8')
 
 out=BASE/'最终提交材料/一致性核查/关键交互反馈说明.md'
