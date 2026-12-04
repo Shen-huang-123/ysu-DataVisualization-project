@@ -21,6 +21,42 @@ plt.rcParams['axes.unicode_minus']=False
 
 def page(title,lead,body,folder):
     css='''body{margin:0;background:#f2eee5;color:#173447;font-family:"Microsoft YaHei",sans-serif}main{max-width:1080px;margin:auto;padding:56px 24px 90px}h1{font-size:clamp(38px,6vw,70px);line-height:1.15}p{line-height:1.85}img{display:block;width:100%;border-radius:18px;margin:26px 0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:#fffaf2;border-radius:18px;padding:22px}.card b{display:block;font:700 32px Georgia;color:#ad5b40;margin-top:8px}table{width:100%;border-collapse:collapse;background:#fffaf2}th,td{padding:10px;text-align:left;border-bottom:1px solid #ddd6c9}.scroll{overflow-x:auto}.note{background:#173e54;color:#fff;border-radius:20px;padding:25px;margin:26px 0}a{color:#267497}@media(max-width:700px){.grid{grid-template-columns:1fr}table{font-size:13px}}'''
+    if folder == F:
+        css += '''
+body {
+  --fa-note-ink: #365258;
+  --fa-note-line: #8b9c9b66;
+  --fa-link: #225c70;
+}
+html[data-supp-theme=dark] body, body.xz-dark {
+  --fa-note-ink: #c5d4d7;
+  --fa-note-line: #9fb5b442;
+  --fa-link: #9dd2df;
+}
+html body main > .note {
+  background: transparent !important;
+  color: var(--fa-note-ink) !important;
+  border: 0 !important;
+  border-block: 1px solid var(--fa-note-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 24px 0;
+  padding: clamp(16px, 2vw, 24px) 0 !important;
+}
+html body main > .note > p {
+  max-width: 85ch;
+  margin: 0;
+  color: inherit !important;
+  line-height: 1.85;
+}
+html body main > p > a[href] {
+  color: var(--fa-link) !important;
+  text-underline-offset: .22em;
+}
+html body main > p > a[href]:is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
+'''
     html=f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}｜百年圣火</title><style>{css}</style></head><body><main><small>百年圣火 · 深度检验</small><h1>{title}</h1><p>{lead}</p>{body}</main></body></html>'
     (folder/'index.html').write_text(html,encoding='utf-8')
 
@@ -79,7 +115,7 @@ def forecast():
     md+='\n按实际奖牌数分层是**事后误差诊断**，不能在赛前用作选模规则；三届共现代表团的改进与反例见表。历史2012、2016小项使用代理，2024才是官方表。各届奖牌池为事后已知；2028新增运动和主场分量仍未得到同类历史端到端验证。\n\n运动层面：当前滚动结果仅保存代表团总量预测，无法从总量误差反推各运动的贡献。不能把运动员行训练特征与小项奖牌误差直接拼表并称为同口径运动验证；这项需要另建小项级历史真值与赛前项目预测。\n'
     (F/'误差归因说明.md').write_text(md,encoding='utf-8')
     rows=''.join(f'<tr><td>{r.Year}</td><td>{r.improved}/{r.n}</td><td>{r.worsened}/{r.n}</td><td>{r.mean_gain:+.2f}</td></tr>' for r in summ.itertuples())
-    body=f'<img src="规模组误差归因.png" alt="逐届分层误差变化"><div class="scroll"><table><tr><th>届次</th><th>改善</th><th>变差</th><th>平均改进</th></tr>{rows}</table></div><div class="note">复杂模型并非对每个代表团都有帮助。按实际奖牌数分组只用于赛后诊断。当前历史回测没有同单位运动级真值和预测，因此不声称已经完成运动级误差归因。</div><p><a href="逐队误差改进与反例.csv">逐队反例</a>　<a href="逐届规模组误差.csv">规模分层</a>　<a href="误差归因说明.md">方法边界</a></p>'
+    body=f'<img src="规模组误差归因.png" alt="逐届分层误差变化"><div class="scroll"><table><tr><th>届次</th><th>改善</th><th>变差</th><th>平均改进</th></tr>{rows}</table></div><div class="note"><p>复杂模型并非对每个代表团都有帮助。按实际奖牌数分组只用于赛后诊断。当前历史回测没有同单位运动级真值和预测，因此不声称已经完成运动级误差归因。</p></div><p><a href="逐队误差改进与反例.csv">逐队反例</a>　<a href="逐届规模组误差.csv">规模分层</a>　<a href="误差归因说明.md">方法边界</a></p>'
     page('模型到底帮了谁？','把历史预测的平均分拆开：逐届、逐代表团、逐奖牌规模看改善和恶化。',body,F)
     return summ.to_dict('records')
 
